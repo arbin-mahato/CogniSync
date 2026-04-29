@@ -340,16 +340,16 @@ export default function ChatbotPage() {
 {'      '}<span className="text-pink-400">if</span> (event.data.type !== <span className="text-green-300">'cognisync-bot-resize'</span>) <span className="text-pink-400">return</span>;{'\n\n'}
 {'      '}<span className="text-pink-400">const</span> {'{'} action {'}'} = event.data;{'\n'}
 {'      '}<span className="text-blue-300">console</span>.<span className="text-blue-300">log</span>(<span className="text-green-300">'Chatbot action:'</span>, action);{'\n\n'}
-{'      '}<span className="text-zinc-500">// Handle resize actions</span>{'\n'}
+{'      '}<span className="text-zinc-500">{`// Handle resize actions`}</span>{'\n'}
 {'      '}<span className="text-pink-400">switch</span>(action) {'{\n'}
 {'        '}<span className="text-pink-400">case</span> <span className="text-green-300">'maximize'</span>:{'\n'}
-{'          '}<span className="text-zinc-500">// Handle maximize</span>{'\n'}
+{'          '}<span className="text-zinc-500">{`// Handle maximize`}</span>{'\n'}
 {'          '}<span className="text-pink-400">break</span>;{'\n'}
 {'        '}<span className="text-pink-400">case</span> <span className="text-green-300">'minimize'</span>:{'\n'}
-{'          '}<span className="text-zinc-500">// Handle minimize</span>{'\n'}
+{'          '}<span className="text-zinc-500">{`// Handle minimize`}</span>{'\n'}
 {'          '}<span className="text-pink-400">break</span>;{'\n'}
 {'        '}<span className="text-pink-400">case</span> <span className="text-green-300">'close'</span>:{'\n'}
-{'          '}<span className="text-zinc-500">// Handle close</span>{'\n'}
+{'          '}<span className="text-zinc-500">{`// Handle close`}</span>{'\n'}
 {'          '}<span className="text-pink-400">break</span>;{'\n'}
 {'      }'}{'\n'}
 {'    }'};{'\n\n'}

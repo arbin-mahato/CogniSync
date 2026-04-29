@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import AdminPopover from './AdminPopover';
 import { executeVectorSearchAction, ingestEvalAction } from '@/app/admin/actions';
 import { CommandResponse } from '@/lib/actions';
-import { Search, List, Database, ExternalLink, Plus, Loader2, Info } from 'lucide-react';
+import { Search, List, Database, ExternalLink, Plus, Loader2, Info, Sparkles } from 'lucide-react';
 
 interface SearchResult {
   id: string;
@@ -28,7 +28,7 @@ export default function VectorSearchPanel() {
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [addingEvalId, setAddingEvalId] = useState<string | null>(null);
-  const [addingEvalMode, setAddingEvalMode] = useState<'vector-search' | 'chat' | null>(null);
+  const [, setAddingEvalMode] = useState<'vector-search' | 'chat' | null>(null);
   const [evalError, setEvalError] = useState<string | null>(null);
   const [selectedSearchResult, setSelectedSearchResult] = useState<SearchResult | null>(null);
   const [showSearchResultPopover, setShowSearchResultPopover] = useState(false);

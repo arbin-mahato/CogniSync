@@ -22,7 +22,7 @@ interface BotMessageProps {
 }
 
 // Custom renderer for links - removes links
-const linkRenderer = ({ children }: { children?: ReactNode }): ReactNode => {
+const linkRenderer = (): ReactNode => {
   return <></>;
 };
 

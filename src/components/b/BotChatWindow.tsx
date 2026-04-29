@@ -36,7 +36,6 @@ export default function BotChatWindow({
   onViewDocument,
   onFeedback,
   userName,
-  userEmail,
 }: BotChatWindowProps) {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const [visibleResponseIndices, setVisibleResponseIndices] = useState<

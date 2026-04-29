@@ -50,3 +50,6 @@ next-env.d.ts
 
 # sync state
 .sync-state.json
+
+# documentation
+lld.md

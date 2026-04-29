@@ -35,7 +35,7 @@ export default function ConfigDisplay({ debugState, strategy }: ConfigDisplayPro
       </div>
       
       <div className="space-y-4">
-        {strategyConfig.map((item, idx) => (
+        {strategyConfig.map((item) => (
           <div key={item.label} className={`p-4 rounded-2xl border border-white/[0.03] ${item.bg || 'bg-black/20'} flex items-center justify-between transition-all hover:border-white/10`}>
             <div className="flex items-center gap-3">
               <div className={`p-1.5 rounded-lg bg-black/40 ${item.color}`}>

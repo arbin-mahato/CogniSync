@@ -91,7 +91,7 @@ async function checkEmbeddings(): Promise<boolean> {
  * Health check endpoint
  * Returns the status of the application and its dependencies
  */
-export async function GET(request: NextRequest): Promise<NextResponse<HealthCheckResult>> {
+export async function GET(): Promise<NextResponse<HealthCheckResult>> {
   const errors: string[] = [];
 
   // Check all services

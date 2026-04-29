@@ -10,7 +10,6 @@ interface RetrievedDocumentsProps {
 
 export default function RetrievedDocuments({
   documents,
-  onViewDocument,
 }: RetrievedDocumentsProps) {
   if (!documents || documents.length === 0) {
     return null;
