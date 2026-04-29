@@ -32,7 +32,7 @@ export default function AdminLayout({ initialCommand, initialData, initialError 
   const documentType = selectedCommand === 'pipeline' || selectedCommand === 'listDb' ? 'db' : 'outline';
 
   return (
-    <div className="flex h-screen w-screen bg-white text-gray-900">
+    <div className="flex h-screen w-screen bg-[#09090b] text-white">
       {/* Left Sidebar */}
       <AdminSidebar 
         selectedCommand={selectedCommand} 

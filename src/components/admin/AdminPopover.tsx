@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { processMarkdown } from '@/lib/markdown-plugins';
 import { fetchDocumentContentAction, fetchDbDocumentContentAction } from '@/app/admin/actions';
+import { X, ChevronDown, ChevronRight, FileJson, FileText, Layout, Layers, Loader2 } from 'lucide-react';
 
 interface AdminPopoverProps {
   data: unknown;
@@ -21,12 +22,10 @@ export default function AdminPopover({ data, onClose, documentType }: AdminPopov
   const [isLoadingContent, setIsLoadingContent] = useState(false);
   const [expandedChunks, setExpandedChunks] = useState<Set<number>>(new Set());
 
-  // Check if data has content field
   const hasContent = content !== undefined;
   const dataObj = data as Record<string, unknown>;
   const documentId = dataObj?.id as string | undefined;
 
-  // Fetch content on mount if not already present
   useEffect(() => {
     if (!hasContent && documentId && dataObj?.content === undefined) {
       setIsLoadingContent(true);
@@ -52,7 +51,6 @@ export default function AdminPopover({ data, onClose, documentType }: AdminPopov
     }
   }, [documentId, dataObj?.content, dataObj?.embeddedContent, hasContent, documentType]);
 
-  // Process markdown when tab changes to preview
   useEffect(() => {
     if (activeTab === 'preview' && content) {
       processMarkdown(content).then(setMarkdownHtml);
@@ -62,7 +60,6 @@ export default function AdminPopover({ data, onClose, documentType }: AdminPopov
     }
   }, [activeTab, content, embeddedContent]);
 
-  // Close on escape key
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -87,170 +84,143 @@ export default function AdminPopover({ data, onClose, documentType }: AdminPopov
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black bg-opacity-50 animate-fade-in"
+        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60]"
         onClick={onClose}
-        style={{
-          animation: 'fadeIn 0.3s ease-in-out',
-        }}
+        style={{ animation: 'fadeIn 0.2s ease-out' }}
       />
 
-      {/* Popover Panel - slides in from right */}
+      {/* Popover Panel */}
       <div
-        className="fixed right-0 top-0 bottom-0 w-3/4 bg-white border-l border-gray-300 flex flex-col shadow-2xl"
-        style={{
-          animation: 'slideIn 0.3s ease-in-out',
-        }}
+        className="fixed right-0 top-0 bottom-0 w-full sm:w-2/3 lg:w-1/2 bg-[#09090b] border-l border-white/10 flex flex-col shadow-2xl z-[70]"
+        style={{ animation: 'slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-300 flex-shrink-0">
-          <h3 className="text-sm font-semibold text-gray-900">Details</h3>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-zinc-950 flex-shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-indigo-600/10 flex items-center justify-center">
+              <Layout className="w-4 h-4 text-indigo-400" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-white">Record Details</h3>
+              <p className="text-[10px] text-zinc-500 uppercase tracking-widest">{documentType === 'db' ? 'Vector Database' : 'Outline Wiki'}</p>
+            </div>
+          </div>
           <button
             onClick={onClose}
-            className="text-gray-600 hover:text-gray-900 transition-colors p-1"
-            title="Close (Esc)"
+            className="text-zinc-500 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-lg"
           >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tabs */}
         {(hasContent || isLoadingContent) && (
-          <div className="flex border-b border-gray-300 bg-gray-50 flex-shrink-0">
-            <button
-              onClick={() => setActiveTab('json')}
-              className={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${
-                activeTab === 'json'
-                  ? 'text-blue-600 border-blue-600'
-                  : 'text-gray-600 border-transparent hover:text-gray-900'
-              }`}
-            >
-              JSON
-            </button>
-            <button
-              onClick={() => setActiveTab('raw')}
-              className={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${
-                activeTab === 'raw'
-                  ? 'text-blue-600 border-blue-600'
-                  : 'text-gray-600 border-transparent hover:text-gray-900'
-              }`}
-              disabled={isLoadingContent}
-            >
-              Raw
-            </button>
-            <button
-              onClick={() => setActiveTab('preview')}
-              className={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${
-                activeTab === 'preview'
-                  ? 'text-blue-600 border-blue-600'
-                  : 'text-gray-600 border-transparent hover:text-gray-900'
-              }`}
-              disabled={isLoadingContent}
-            >
-              Preview
-            </button>
-            {documentType === 'db' && (
+          <div className="flex px-6 border-b border-white/10 bg-zinc-950 flex-shrink-0 gap-4">
+            {[
+              { id: 'json', label: 'JSON', icon: FileJson },
+              { id: 'raw', label: 'Raw', icon: FileText },
+              { id: 'preview', label: 'Preview', icon: Layout },
+              ...(documentType === 'db' ? [{ id: 'chunks', label: 'Chunks', icon: Layers }] : []),
+            ].map((tab) => (
               <button
-                onClick={() => setActiveTab('chunks')}
-                className={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${
-                  activeTab === 'chunks'
-                    ? 'text-blue-600 border-blue-600'
-                    : 'text-gray-600 border-transparent hover:text-gray-900'
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as Tab)}
+                className={`flex items-center gap-2 py-4 text-xs font-bold uppercase tracking-widest border-b-2 transition-all ${
+                  activeTab === tab.id
+                    ? 'text-indigo-400 border-indigo-500'
+                    : 'text-zinc-500 border-transparent hover:text-zinc-300'
                 }`}
+                disabled={isLoadingContent && tab.id !== 'json'}
               >
-                Chunks
+                <tab.icon className="w-3 h-3" />
+                {tab.label}
               </button>
-            )}
+            ))}
           </div>
         )}
 
-        {/* Content */}
-        <div className="flex-1 overflow-auto p-4">
+        {/* Content Area */}
+        <div className="flex-1 overflow-auto p-6 bg-[#0c0c0e]">
           {activeTab === 'json' && (
-            <pre className="text-xs text-gray-700 font-mono whitespace-pre-wrap break-words">
-              {jsonStr}
-            </pre>
+            <div className="relative group">
+              <pre className="text-[11px] text-zinc-400 font-mono whitespace-pre-wrap break-words bg-white/[0.02] border border-white/5 p-4 rounded-xl">
+                {jsonStr}
+              </pre>
+            </div>
           )}
 
           {activeTab === 'raw' && (
-            <>
+            <div className="space-y-6">
               {isLoadingContent ? (
-                <div className="text-gray-600 text-sm">Loading content...</div>
+                <div className="flex items-center gap-3 text-zinc-500 text-sm italic">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Fetching content...
+                </div>
               ) : content ? (
-                <div className="space-y-4">
+                <div className="space-y-6">
                   <div>
-                    <h4 className="text-xs font-semibold text-gray-900 mb-2">Content:</h4>
-                    <pre className="text-xs text-gray-700 font-mono whitespace-pre-wrap break-words bg-gray-50 p-3 rounded">
+                    <h4 className="text-[10px] font-bold text-zinc-500 uppercase tracking-[0.2em] mb-3">Content (Markdown)</h4>
+                    <pre className="text-[11px] text-zinc-300 font-mono whitespace-pre-wrap break-words bg-white/[0.02] border border-white/5 p-4 rounded-xl leading-relaxed">
                       {String(content)}
                     </pre>
                   </div>
-                  {documentType === 'db' && (
+                  {documentType === 'db' && embeddedContent && (
                     <div>
-                      <h4 className="text-xs font-semibold text-gray-900 mb-2">Embedded Content:</h4>
-                      {embeddedContent ? (
-                        <pre className="text-xs text-gray-700 font-mono whitespace-pre-wrap break-words bg-gray-50 p-3 rounded">
-                          {String(embeddedContent)}
-                        </pre>
-                      ) : (
-                        <p className="text-xs text-gray-500 italic">No embedded content</p>
-                      )}
+                      <h4 className="text-[10px] font-bold text-zinc-500 uppercase tracking-[0.2em] mb-3">Post-Process Content</h4>
+                      <pre className="text-[11px] text-indigo-300/80 font-mono whitespace-pre-wrap break-words bg-indigo-500/[0.02] border border-indigo-500/10 p-4 rounded-xl leading-relaxed">
+                        {String(embeddedContent)}
+                      </pre>
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="text-gray-500 text-sm">No content available</div>
+                <div className="text-zinc-600 text-sm italic">No content available</div>
               )}
-            </>
+            </div>
           )}
 
           {activeTab === 'preview' && (
-            <>
+            <div className="space-y-8">
               {isLoadingContent ? (
-                <div className="text-gray-600 text-sm">Loading content...</div>
+                <div className="flex items-center gap-3 text-zinc-500 text-sm italic">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Processing preview...
+                </div>
               ) : markdownHtml ? (
-                <div className="space-y-6">
+                <div className="space-y-10">
                   <div 
-                    className="prose max-w-none text-sm"
+                    className="prose max-w-none"
                     dangerouslySetInnerHTML={{ __html: markdownHtml }}
                   />
                   {documentType === 'db' && embeddedContent && (
-                    <div className="border-t border-gray-200 pt-4">
-                      <h4 className="text-xs font-semibold text-gray-900 mb-2">Embedded Content</h4>
+                    <div className="border-t border-white/10 pt-8">
+                      <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-6">Embedded Preview</h4>
                       <div 
-                        className="prose max-w-none text-sm"
+                        className="prose max-w-none p-6 rounded-2xl bg-white/[0.02] border border-white/5"
                         dangerouslySetInnerHTML={{ __html: embeddedMarkdownHtml }}
                       />
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="text-gray-500 text-sm">No content available</div>
+                <div className="text-zinc-600 text-sm italic">No content available</div>
               )}
-            </>
+            </div>
           )}
 
           {activeTab === 'chunks' && documentType === 'db' && (
-            <div className="space-y-4">
+            <div className="space-y-6">
               {(() => {
                 const chunks = (dataObj?.chunks as unknown[]) || [];
                 if (chunks.length === 0) {
-                  return <div className="text-gray-500 text-sm">No chunks available</div>;
+                  return <div className="text-zinc-600 text-sm italic">No chunks available for this document.</div>;
                 }
                 return (
-                  <div className="space-y-3">
-                    <div className="text-sm font-semibold text-gray-900">Total Chunks: {chunks.length}</div>
-                    <div className="space-y-2">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Total Fragments: {chunks.length}</div>
+                    </div>
+                    <div className="space-y-3">
                       {chunks.map((chunk: unknown, idx: number) => {
                         const chunkObj = chunk as Record<string, unknown>;
                         const isExpanded = expandedChunks.has(idx);
@@ -260,55 +230,53 @@ export default function AdminPopover({ data, onClose, documentType }: AdminPopov
                         return (
                           <div 
                             key={idx} 
-                            className="border border-gray-200 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
+                            className={`border transition-all duration-200 rounded-xl overflow-hidden ${
+                              isExpanded ? 'border-indigo-500/30 bg-indigo-500/[0.02]' : 'border-white/5 bg-white/[0.01] hover:bg-white/[0.03]'
+                            }`}
                           >
-                            {/* Clickable Header */}
                             <div 
                               onClick={() => toggleChunkExpansion(idx)}
-                              className="p-3 cursor-pointer flex items-start justify-between gap-2"
+                              className="p-4 cursor-pointer flex items-center justify-between gap-4"
                             >
-                              <div className="flex-1">
-                                <div className="font-medium text-xs text-gray-900">
-                                  Chunk {String(chunkObj.chunkIndex ?? idx)}
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-3 mb-1">
+                                  <span className="text-[10px] font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded uppercase">
+                                    Chunk {String(chunkObj.chunkIndex ?? idx)}
+                                  </span>
+                                  <span className="text-[10px] text-zinc-600 font-mono">
+                                    {String(chunkObj.tokenCount ?? 0)} tokens
+                                  </span>
                                 </div>
                                 {!isExpanded && (
-                                  <div className="text-xs text-gray-600 mt-1 truncate">
-                                    {firstLine || '(empty)'}
+                                  <div className="text-xs text-zinc-500 truncate font-mono">
+                                    {firstLine || '(No content)'}
                                   </div>
                                 )}
                               </div>
-                              <div className="flex gap-2 flex-shrink-0">
-                                <span className={`text-xs px-2 py-1 rounded ${
-                                  chunkObj.embedded ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
-                                }`}>
-                                  {chunkObj.embedded ? '✓' : '○'}
-                                </span>
-                                <span className="text-xs text-gray-500 w-5 text-center">
-                                  {isExpanded ? '▼' : '▶'}
-                                </span>
+                              <div className="flex items-center gap-4">
+                                <div className={`w-2 h-2 rounded-full ${chunkObj.embedded ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]' : 'bg-amber-500'}`} title={chunkObj.embedded ? 'Vectorized' : 'Pending'} />
+                                {isExpanded ? <ChevronDown className="w-4 h-4 text-zinc-600" /> : <ChevronRight className="w-4 h-4 text-zinc-600" />}
                               </div>
                             </div>
 
-                            {/* Expanded Content */}
                             {isExpanded && (
-                              <div className="border-t border-gray-200 p-3 space-y-3">
-                                <div className="text-xs text-gray-600 space-y-1">
-                                  {chunkObj.tokenCount ? (
-                                    <div>Tokens: {String(chunkObj.tokenCount as number | string)}</div>
-                                  ) : null}
-                                  {chunkObj.charLength ? (
-                                    <div>Chars: {String(chunkObj.charLength as number | string)}</div>
-                                  ) : null}
-                                  {chunkObj.embeddedAt ? (
-                                    <div>Embedded: {new Date(String(chunkObj.embeddedAt as string)).toLocaleString()}</div>
-                                  ) : null}
-                                  {chunkObj.createdAt ? (
-                                    <div>Created: {new Date(String(chunkObj.createdAt as string)).toLocaleString()}</div>
-                                  ) : null}
-                                </div>
-                                <div className="border-t border-gray-200 pt-2">
-                                  <div className="text-xs text-gray-700 bg-white p-2 rounded font-mono whitespace-pre-wrap break-words">
-                                    {contentStr}
+                              <div className="px-4 pb-4 animate-slide-up">
+                                <div className="border-t border-white/5 pt-4 mt-1 space-y-4">
+                                  <div className="grid grid-cols-2 gap-4">
+                                    <div className="p-3 rounded-lg bg-black/20 border border-white/5">
+                                      <p className="text-[9px] text-zinc-600 uppercase font-bold mb-1">Index</p>
+                                      <p className="text-xs text-zinc-300 font-mono">{String(chunkObj.chunkIndex ?? idx)}</p>
+                                    </div>
+                                    <div className="p-3 rounded-lg bg-black/20 border border-white/5">
+                                      <p className="text-[9px] text-zinc-600 uppercase font-bold mb-1">Tokens</p>
+                                      <p className="text-xs text-zinc-300 font-mono">{String(chunkObj.tokenCount ?? 0)}</p>
+                                    </div>
+                                  </div>
+                                  <div className="bg-zinc-950 p-4 rounded-xl border border-white/5">
+                                    <p className="text-[9px] text-zinc-600 uppercase font-bold mb-3">Chunk content</p>
+                                    <div className="text-xs text-zinc-300 font-mono leading-relaxed whitespace-pre-wrap">
+                                      {contentStr}
+                                    </div>
                                   </div>
                                 </div>
                               </div>
@@ -333,6 +301,13 @@ export default function AdminPopover({ data, onClose, documentType }: AdminPopov
         @keyframes slideIn {
           from { transform: translateX(100%); }
           to { transform: translateX(0); }
+        }
+        .animate-slide-up {
+          animation: slideUp 0.2s ease-out;
+        }
+        @keyframes slideUp {
+          from { transform: translateY(10px); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
         }
       `}</style>
     </>

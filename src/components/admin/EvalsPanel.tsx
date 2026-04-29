@@ -1,7 +1,39 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { listEvalsAction, ingestEvalAction, updateEvalAction, runEvalAction, runAllEvalsByModeAction, runSelectedEvalsAction, deleteEvalAction, deleteAllEvalsAction, exportEvalsAction, importEvalsAction } from '@/app/admin/actions';
+import { 
+  listEvalsAction, 
+  ingestEvalAction, 
+  updateEvalAction, 
+  runEvalAction, 
+  runAllEvalsByModeAction, 
+  runSelectedEvalsAction, 
+  deleteEvalAction, 
+  deleteAllEvalsAction, 
+  exportEvalsAction, 
+  importEvalsAction 
+} from '@/app/admin/actions';
+import { 
+  Plus, 
+  Play, 
+  Trash2, 
+  Download, 
+  Upload, 
+  Edit3, 
+  Search, 
+  MessageSquare, 
+  CheckCircle2, 
+  XCircle, 
+  Loader2, 
+  ChevronDown,
+  ChevronRight,
+  Filter,
+  MoreVertical,
+  Layers,
+  Sparkles,
+  AlertTriangle,
+  X
+} from 'lucide-react';
 
 interface Eval {
   id: number;
@@ -51,7 +83,6 @@ export default function EvalsPanel() {
   const [showDeleteAllModal, setShowDeleteAllModal] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Load evals on mount
   useEffect(() => {
     loadEvals();
   }, []);
@@ -72,10 +103,7 @@ export default function EvalsPanel() {
 
   const handleIngestEval = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputQuery.trim() || !expectedDocId.trim()) {
-      alert('Please fill in all fields');
-      return;
-    }
+    if (!inputQuery.trim() || !expectedDocId.trim()) return;
 
     setIsIngesting(true);
     try {
@@ -86,11 +114,9 @@ export default function EvalsPanel() {
         setEvalMode('vector-search');
         setEditingEvalId(null);
         await loadEvals();
-      } else {
-        alert(`Failed to ingest eval: ${result.error}`);
       }
     } catch (error) {
-      alert(`Error ingesting eval: ${error}`);
+      console.error(error);
     } finally {
       setIsIngesting(false);
     }
@@ -98,10 +124,7 @@ export default function EvalsPanel() {
 
   const handleUpdateEval = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputQuery.trim() || !expectedDocId.trim() || editingEvalId === null) {
-      alert('Please fill in all fields');
-      return;
-    }
+    if (!inputQuery.trim() || !expectedDocId.trim() || editingEvalId === null) return;
 
     setIsIngesting(true);
     try {
@@ -112,11 +135,9 @@ export default function EvalsPanel() {
         setEvalMode('vector-search');
         setEditingEvalId(null);
         await loadEvals();
-      } else {
-        alert(`Failed to update eval: ${result.error}`);
       }
     } catch (error) {
-      alert(`Error updating eval: ${error}`);
+      console.error(error);
     } finally {
       setIsIngesting(false);
     }
@@ -143,11 +164,9 @@ export default function EvalsPanel() {
       if (result.success && result.data) {
         setSelectedResult(result.data as EvalResult);
         setAllEvalsResult(null);
-      } else {
-        alert(`Failed to run eval: ${result.error}`);
       }
     } catch (error) {
-      alert(`Error running eval: ${error}`);
+      console.error(error);
     } finally {
       setRunningEvalId(null);
     }
@@ -161,11 +180,9 @@ export default function EvalsPanel() {
       if (result.success && result.data) {
         setAllEvalsResult(result.data as AllEvalsResult);
         setSelectedResult(null);
-      } else {
-        alert(`Failed to run all evals: ${result.error}`);
       }
     } catch (error) {
-      alert(`Error running all evals: ${error}`);
+      console.error(error);
     } finally {
       setIsRunningAll(false);
     }
@@ -183,19 +200,14 @@ export default function EvalsPanel() {
 
   const handleSelectAllEvals = () => {
     if (selectedEvalIds.size === evals.length) {
-      // Deselect all
       setSelectedEvalIds(new Set());
     } else {
-      // Select all
       setSelectedEvalIds(new Set(evals.map(e => e.id)));
     }
   };
 
   const handleRunSelectedEvals = async () => {
-    if (selectedEvalIds.size === 0) {
-      alert('Please select at least one evaluation');
-      return;
-    }
+    if (selectedEvalIds.size === 0) return;
 
     setIsRunningAll(true);
     setShowRunAllDropdown(false);
@@ -205,11 +217,9 @@ export default function EvalsPanel() {
         setAllEvalsResult(result.data as AllEvalsResult);
         setSelectedResult(null);
         setSelectedEvalIds(new Set());
-      } else {
-        alert(`Failed to run selected evals: ${result.error}`);
       }
     } catch (error) {
-      alert(`Error running selected evals: ${error}`);
+      console.error(error);
     } finally {
       setIsRunningAll(false);
     }
@@ -221,31 +231,23 @@ export default function EvalsPanel() {
       if (result.success) {
         await loadEvals();
         setDeleteConfirmId(null);
-      } else {
-        alert(`Failed to delete eval: ${result.error}`);
       }
     } catch (error) {
-      alert(`Error deleting eval: ${error}`);
+      console.error(error);
     }
   };
 
   const handleDeleteAllEvals = async () => {
-    if (deleteAllConfirm !== 'DELETE ALL') {
-      alert('Please type "DELETE ALL" to confirm');
-      return;
-    }
-
+    if (deleteAllConfirm !== 'DELETE ALL') return;
     try {
       const result = await deleteAllEvalsAction();
       if (result.success) {
         await loadEvals();
         setShowDeleteAllModal(false);
         setDeleteAllConfirm('');
-      } else {
-        alert(`Failed to delete all evals: ${result.error}`);
       }
     } catch (error) {
-      alert(`Error deleting all evals: ${error}`);
+      console.error(error);
     }
   };
 
@@ -258,16 +260,14 @@ export default function EvalsPanel() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `evals-${new Date().toISOString().split('T')[0]}.json`;
+        a.download = `cognisync-evals-${new Date().toISOString().split('T')[0]}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-      } else {
-        alert(`Failed to export evals: ${result.error}`);
       }
     } catch (error) {
-      alert(`Error exporting evals: ${error}`);
+      console.error(error);
     }
   };
 
@@ -279,49 +279,42 @@ export default function EvalsPanel() {
       const content = await file.text();
       const result = await importEvalsAction(content);
       if (result.success && result.data) {
-        const data = result.data as { importedCount: number; errors: string[] };
-        alert(`Imported ${data.importedCount} evals${data.errors.length > 0 ? ` with ${data.errors.length} errors` : ''}`);
-        if (data.errors.length > 0) {
-          console.error('Import errors:', data.errors);
-        }
         await loadEvals();
-      } else {
-        alert(`Failed to import evals: ${result.error}`);
       }
     } catch (error) {
-      alert(`Error importing evals: ${error}`);
+      console.error(error);
     }
-    // Reset file input
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-white">
+    <div className="flex-1 flex flex-col bg-[#09090b] overflow-hidden">
       {/* Header */}
-      <div className="border-b border-gray-200 p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900">Evaluations</h2>
-            <p className="text-sm text-gray-500 mt-1">
-              Test document retrieval with evaluation queries
-            </p>
+      <div className="border-b border-white/10 p-8 bg-zinc-950/50">
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600/10 flex items-center justify-center">
+              <Layers className="w-5 h-5 text-indigo-400" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-white tracking-tight">RAG Evaluation Suite</h2>
+              <p className="text-xs text-zinc-500 font-medium">Quantify retrieval performance across search and chat pipelines</p>
+            </div>
           </div>
           <div className="flex gap-2">
             <button
               onClick={handleExportEvals}
-              className="px-3 py-2 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-700 transition-colors whitespace-nowrap"
-              title="Download evals as JSON"
+              className="px-4 py-2 text-xs font-bold uppercase tracking-widest bg-white/[0.03] border border-white/10 text-zinc-400 rounded-lg hover:bg-white/[0.06] hover:text-white transition-all flex items-center gap-2"
             >
-              ⬇️ Export
+              <Download className="w-3.5 h-3.5" />
+              Export
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-2 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-700 transition-colors whitespace-nowrap"
-              title="Upload evals from JSON"
+              className="px-4 py-2 text-xs font-bold uppercase tracking-widest bg-white/[0.03] border border-white/10 text-zinc-400 rounded-lg hover:bg-white/[0.06] hover:text-white transition-all flex items-center gap-2"
             >
-              ⬆️ Import
+              <Upload className="w-3.5 h-3.5" />
+              Import
             </button>
             <input
               ref={fileInputRef}
@@ -333,532 +326,427 @@ export default function EvalsPanel() {
             <button
               onClick={() => setShowDeleteAllModal(true)}
               disabled={evals.length === 0}
-              className="px-3 py-2 bg-red-600 text-white text-sm font-medium rounded hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
-              title="Delete all evals"
+              className="px-4 py-2 text-xs font-bold uppercase tracking-widest bg-white/[0.03] border border-white/10 text-red-400/80 rounded-lg hover:bg-red-500/10 hover:text-red-400 transition-all flex items-center gap-2"
             >
-              🗑️ Delete All
+              <Trash2 className="w-3.5 h-3.5" />
+              Wipe
             </button>
-            <div className="relative">
+            <div className="relative ml-2">
               <button
                 onClick={() => setShowRunAllDropdown(!showRunAllDropdown)}
                 disabled={isRunningAll || evals.length === 0}
-                className="px-4 py-2 bg-green-600 text-white font-medium rounded hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors whitespace-nowrap flex items-center gap-2"
+                className="px-5 py-2.5 bg-indigo-600 text-white text-[11px] font-bold uppercase tracking-widest rounded-lg hover:bg-indigo-500 disabled:bg-zinc-800 disabled:text-zinc-600 transition-all flex items-center gap-3 shadow-lg shadow-indigo-600/10"
               >
-                {isRunningAll ? 'Running All...' : `Run All (${evals.length})`}
-                <span className={`text-xs transition-transform ${showRunAllDropdown ? 'rotate-180' : ''}`}>▼</span>
+                {isRunningAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+                Execute Suite ({evals.length})
+                <ChevronDown className={`w-3 h-3 transition-transform ${showRunAllDropdown ? 'rotate-180' : ''}`} />
               </button>
               {showRunAllDropdown && !isRunningAll && (
-                <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-300 rounded shadow-lg z-10">
+                <div className="absolute right-0 mt-2 w-56 bg-zinc-900 border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden py-1">
                   <button
                     onClick={() => handleRunAllEvals('vector-search')}
-                    className="w-full text-left px-4 py-2 text-sm text-gray-800 hover:bg-blue-50 transition-colors first:rounded-t border-b"
+                    className="w-full text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400 hover:bg-white/[0.03] hover:text-indigo-400 transition-all flex items-center gap-3"
                   >
-                    🔍 Run All Search
+                    <Search className="w-3.5 h-3.5" />
+                    Run Search Mode
                   </button>
                   <button
                     onClick={() => handleRunAllEvals('chat')}
-                    className="w-full text-left px-4 py-2 text-sm text-gray-800 hover:bg-blue-50 transition-colors border-b"
+                    className="w-full text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400 hover:bg-white/[0.03] hover:text-emerald-400 transition-all flex items-center gap-3"
                   >
-                    💬 Run All Chat
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    Run Chat Mode
                   </button>
+                  <div className="border-t border-white/5 my-1"></div>
                   <button
                     onClick={handleRunSelectedEvals}
                     disabled={selectedEvalIds.size === 0}
-                    className="w-full text-left px-4 py-2 text-sm text-gray-800 hover:bg-blue-50 disabled:text-gray-400 disabled:hover:bg-white transition-colors last:rounded-b"
+                    className="w-full text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400 hover:bg-white/[0.03] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent transition-all flex items-center gap-3"
                   >
-                    ✓ Run Selected ({selectedEvalIds.size})
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Run Selected ({selectedEvalIds.size})
                   </button>
                 </div>
               )}
             </div>
           </div>
         </div>
-        {/* Top N Control */}
-        <div className="flex items-center gap-2">
-          <label className="text-sm font-medium text-gray-700">Top N Results:</label>
-          <input
-            type="number"
-            min="1"
-            max="20"
-            value={topN}
-            onChange={(e) => setTopN(Math.max(1, parseInt(e.target.value) || 3))}
-            className="w-16 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <span className="text-xs text-gray-500">(used when running evals)</span>
+
+        {/* Global Controls */}
+        <div className="flex items-center gap-6 bg-white/[0.02] border border-white/[0.05] p-4 rounded-2xl">
+          <div className="flex items-center gap-3">
+            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Similarity Limit (Top K):</span>
+            <div className="flex items-center bg-black rounded-lg border border-white/10 p-1">
+              <input
+                type="number"
+                min="1"
+                max="20"
+                value={topN}
+                onChange={(e) => setTopN(Math.max(1, parseInt(e.target.value) || 3))}
+                className="w-12 bg-transparent text-center text-xs font-bold text-indigo-400 focus:outline-none"
+              />
+            </div>
+          </div>
+          <div className="text-[10px] text-zinc-600 italic">This parameter controls how many documents are retrieved for comparison.</div>
         </div>
       </div>
 
-      {/* Add Eval Form - Single Line */}
-      <div className="border-b border-gray-200 p-6 bg-gray-50">
-        <form onSubmit={editingEvalId !== null ? handleUpdateEval : handleIngestEval} className="flex items-end gap-3">
-          <div className="flex-1 min-w-0">
-            <label className="block text-xs font-medium text-gray-700 mb-1">
-              Input Query
-            </label>
+      {/* Entry Form */}
+      <div className="border-b border-white/10 p-8 bg-[#0c0c0e]">
+        <form onSubmit={editingEvalId !== null ? handleUpdateEval : handleIngestEval} className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+          <div className="md:col-span-1">
+            <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-3">Input Query</label>
             <input
               type="text"
               value={inputQuery}
               onChange={(e) => setInputQuery(e.target.value)}
-              placeholder="e.g., find docs about authentication"
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Query to test..."
+              className="w-full px-4 py-2.5 bg-white/[0.02] border border-white/10 rounded-xl text-sm text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"
               disabled={isIngesting}
             />
           </div>
-          <div className="flex-1 min-w-0">
-            <label className="block text-xs font-medium text-gray-700 mb-1">
-              Expected Document ID
-            </label>
+          <div className="md:col-span-1">
+            <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-3">Target Doc ID</label>
             <input
               type="text"
               value={expectedDocId}
               onChange={(e) => setExpectedDocId(e.target.value)}
-              placeholder="e.g., doc-id-123"
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Outline Document UUID..."
+              className="w-full px-4 py-2.5 bg-white/[0.02] border border-white/10 rounded-xl font-mono text-[11px] text-zinc-400 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"
               disabled={isIngesting}
             />
           </div>
-          <div className="min-w-0">
-            <label className="block text-xs font-medium text-gray-700 mb-1">
-              Eval Mode
-            </label>
-            <select
-              value={evalMode}
-              onChange={(e) => setEvalMode(e.target.value as 'vector-search' | 'chat')}
-              className="px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-              disabled={isIngesting}
-            >
-              <option value="vector-search">Vector Search</option>
-              <option value="chat">Chat (RAG)</option>
-            </select>
+          <div className="md:col-span-1">
+            <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-3">Pipeline Mode</label>
+            <div className="relative">
+              <select
+                value={evalMode}
+                onChange={(e) => setEvalMode(e.target.value as 'vector-search' | 'chat')}
+                className="w-full pl-4 pr-10 py-2.5 bg-white/[0.02] border border-white/10 rounded-xl text-xs font-bold text-zinc-400 appearance-none focus:ring-2 focus:ring-indigo-500 focus:outline-none uppercase tracking-widest"
+                disabled={isIngesting}
+              >
+                <option value="vector-search">Vector Search</option>
+                <option value="chat">Chat (RAG)</option>
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 pointer-events-none" />
+            </div>
           </div>
-          <button
-            type="submit"
-            disabled={isIngesting}
-            className="px-4 py-2 bg-blue-600 text-white rounded font-medium hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
-          >
-            {isIngesting ? (editingEvalId !== null ? 'Updating...' : 'Adding...') : (editingEvalId !== null ? 'Update Eval' : 'Add Eval')}
-          </button>
-          {editingEvalId !== null && (
+          <div className="flex gap-2">
             <button
-              type="button"
-              onClick={handleCancelEdit}
-              disabled={isIngesting}
-              className="px-4 py-2 bg-gray-400 text-white rounded font-medium hover:bg-gray-500 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+              type="submit"
+              disabled={isIngesting || !inputQuery.trim() || !expectedDocId.trim()}
+              className="flex-1 py-2.5 bg-indigo-600 text-white text-[11px] font-bold uppercase tracking-widest rounded-xl hover:bg-indigo-500 disabled:bg-zinc-800 disabled:text-zinc-600 transition-all flex items-center justify-center gap-2"
             >
-              Cancel
+              {isIngesting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : (editingEvalId !== null ? <Edit3 className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />)}
+              {editingEvalId !== null ? 'Update' : 'Register'}
             </button>
-          )}
+            {editingEvalId !== null && (
+              <button
+                type="button"
+                onClick={handleCancelEdit}
+                className="px-4 py-2.5 bg-white/[0.05] text-zinc-400 text-[11px] font-bold uppercase tracking-widest rounded-xl hover:bg-white/[0.1] transition-all"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
         </form>
       </div>
 
-      {/* Evals Table */}
-      <div className="flex-1 overflow-auto">
+      {/* Main Table */}
+      <div className="flex-1 overflow-auto bg-[#0c0c0e]">
         {isLoading ? (
-          <div className="p-6 text-sm text-gray-500">Loading evals...</div>
+          <div className="flex flex-col items-center justify-center h-64 text-zinc-600">
+            <Loader2 className="w-8 h-8 animate-spin mb-4" />
+            <p className="text-sm font-medium">Syncing evaluations...</p>
+          </div>
         ) : evals.length === 0 ? (
-          <div className="p-6 text-sm text-gray-500">No evaluations yet</div>
+          <div className="flex flex-col items-center justify-center h-64 text-zinc-700 opacity-50 border-2 border-dashed border-white/5 m-8 rounded-3xl">
+            <Layers className="w-12 h-12 mb-4" />
+            <p className="text-sm font-medium">No test cases registered in the suite</p>
+          </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs font-mono">
-              <thead>
-                <tr className="sticky top-0 bg-gray-100 border-b border-gray-200">
-                  <th className="px-3 py-3 text-left text-gray-900 font-semibold w-8">
-                    <input
-                      type="checkbox"
-                      checked={selectedEvalIds.size === evals.length && evals.length > 0}
-                      onChange={handleSelectAllEvals}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
-                      title="Select all evals"
-                    />
-                  </th>
-                  <th className="px-4 py-3 text-left text-gray-900 font-semibold">ID</th>
-                  <th className="px-4 py-3 text-left text-gray-900 font-semibold">Input Query</th>
-                  <th className="px-4 py-3 text-left text-gray-900 font-semibold">Expected Doc ID</th>
-                  <th className="px-4 py-3 text-left text-gray-900 font-semibold">Mode</th>
-                  <th className="px-4 py-3 text-left text-gray-900 font-semibold">Created</th>
-                  <th className="px-4 py-3 text-left text-gray-900 font-semibold">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {evals.map((eval_) => (
-                  <tr 
-                    key={eval_.id} 
-                    className={`border-b border-gray-200 hover:bg-gray-50 transition-colors ${
-                      editingEvalId === eval_.id ? 'bg-blue-100' : ''
-                    }`}
-                  >
-                    <td className="px-3 py-3 text-center">
+          <div className="p-8">
+            <div className="mb-4 text-[10px] font-bold text-zinc-600 uppercase tracking-[0.2em] flex items-center justify-between">
+              <span>Managed Test Cases ({evals.length})</span>
+            </div>
+            <div className="overflow-hidden rounded-3xl border border-white/5 bg-zinc-950/50">
+              <table className="w-full text-[11px] font-mono border-collapse">
+                <thead>
+                  <tr className="bg-zinc-950 border-b border-white/10">
+                    <th className="px-6 py-4 text-left w-12">
                       <input
                         type="checkbox"
-                        checked={selectedEvalIds.has(eval_.id)}
-                        onChange={() => handleToggleEvalSelection(eval_.id)}
-                        className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
+                        checked={selectedEvalIds.size === evals.length && evals.length > 0}
+                        onChange={handleSelectAllEvals}
+                        className="w-4 h-4 bg-transparent border-white/10 rounded focus:ring-indigo-500 cursor-pointer"
                       />
-                    </td>
-                    <td className="px-4 py-3 text-gray-900">{eval_.id}</td>
-                    <td className="px-4 py-3 text-gray-700 max-w-xs truncate">{eval_.inputQuery}</td>
-                    <td className="px-4 py-3 text-gray-700">{eval_.expectedOutlineDocId}</td>
-                    <td className="px-4 py-3">
-                      <span className={`px-2 py-1 rounded text-xs font-semibold ${
-                        eval_.evalMode === 'chat'
-                          ? 'bg-purple-100 text-purple-800'
-                          : 'bg-blue-100 text-blue-800'
-                      }`}>
-                        {eval_.evalMode === 'chat' ? 'Chat' : 'Search'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-gray-700 whitespace-nowrap">
-                      {new Date(eval_.createdAt).toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3 flex gap-2">
-                      <button
-                        onClick={() => handleRunEval(eval_.id)}
-                        disabled={runningEvalId === eval_.id}
-                        className="px-3 py-1 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded transition-colors disabled:bg-gray-400"
-                      >
-                        {runningEvalId === eval_.id ? 'Running...' : 'Run'}
-                      </button>
-                      <button
-                        onClick={() => handleEvalRowClick(eval_)}
-                        className="px-2 py-1 text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-200 rounded transition-colors"
-                        title="Edit this evaluation"
-                      >
-                        ✏️
-                      </button>
-                      {deleteConfirmId === eval_.id ? (
-                        <>
-                          <button
-                            onClick={() => handleDeleteEval(eval_.id)}
-                            className="px-2 py-1 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded transition-colors"
-                          >
-                            Confirm
-                          </button>
-                          <button
-                            onClick={() => setDeleteConfirmId(null)}
-                            className="px-2 py-1 text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-200 rounded transition-colors"
-                          >
-                            Cancel
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          onClick={() => setDeleteConfirmId(eval_.id)}
-                          className="px-2 py-1 text-xs font-medium text-red-600 hover:text-red-900 hover:bg-red-100 rounded transition-colors"
-                          title="Delete this evaluation"
-                        >
-                          🗑️
-                        </button>
-                      )}
-                    </td>
+                    </th>
+                    <th className="px-4 py-4 text-left text-zinc-500 font-bold uppercase tracking-widest">UID</th>
+                    <th className="px-4 py-4 text-left text-zinc-500 font-bold uppercase tracking-widest">Test Query</th>
+                    <th className="px-4 py-4 text-left text-zinc-500 font-bold uppercase tracking-widest">Ground Truth Doc</th>
+                    <th className="px-4 py-4 text-left text-zinc-500 font-bold uppercase tracking-widest">Pipeline</th>
+                    <th className="px-4 py-4 text-left text-zinc-500 font-bold uppercase tracking-widest">Timestamp</th>
+                    <th className="px-4 py-4 text-right text-zinc-500 font-bold uppercase tracking-widest">Control</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-white/[0.04]">
+                  {evals.map((eval_) => (
+                    <tr 
+                      key={eval_.id} 
+                      className={`group hover:bg-white/[0.02] transition-colors ${
+                        editingEvalId === eval_.id ? 'bg-indigo-500/[0.03]' : ''
+                      }`}
+                    >
+                      <td className="px-6 py-4">
+                        <input
+                          type="checkbox"
+                          checked={selectedEvalIds.has(eval_.id)}
+                          onChange={() => handleToggleEvalSelection(eval_.id)}
+                          className="w-4 h-4 bg-transparent border-white/10 rounded focus:ring-indigo-500 cursor-pointer"
+                        />
+                      </td>
+                      <td className="px-4 py-4 text-zinc-600 font-bold">{eval_.id}</td>
+                      <td className="px-4 py-4 text-zinc-300 font-bold group-hover:text-white transition-colors">{eval_.inputQuery}</td>
+                      <td className="px-4 py-4 text-indigo-400/80 group-hover:text-indigo-400 transition-colors">{eval_.expectedOutlineDocId.substring(0, 16)}...</td>
+                      <td className="px-4 py-4">
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${
+                          eval_.evalMode === 'chat'
+                            ? 'bg-emerald-500/10 text-emerald-400'
+                            : 'bg-blue-500/10 text-blue-400'
+                        }`}>
+                          {eval_.evalMode === 'chat' ? 'Chat' : 'Search'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4 text-zinc-600 text-[10px]">
+                        {new Date(eval_.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-4 py-4">
+                        <div className="flex items-center justify-end gap-3">
+                          <button
+                            onClick={() => handleRunEval(eval_.id)}
+                            disabled={runningEvalId === eval_.id}
+                            className="p-2 bg-indigo-600/10 hover:bg-indigo-600 text-indigo-400 hover:text-white rounded-lg transition-all disabled:opacity-30"
+                            title="Execute Test"
+                          >
+                            {runningEvalId === eval_.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+                          </button>
+                          <button
+                            onClick={() => handleEvalRowClick(eval_)}
+                            className="p-2 bg-white/5 hover:bg-white/10 text-zinc-500 hover:text-white rounded-lg transition-all"
+                            title="Edit"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => setDeleteConfirmId(eval_.id)}
+                            className="p-2 bg-red-500/5 hover:bg-red-500 text-red-500 hover:text-white rounded-lg transition-all"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Result Popover */}
+      {/* Result Inspector Popover */}
       {selectedResult && (
         <>
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black bg-opacity-50 animate-fade-in"
-            onClick={() => setSelectedResult(null)}
-            style={{
-              animation: 'fadeIn 0.3s ease-in-out',
-            }}
-          />
-
-          {/* Popover Panel */}
-          <div
-            className="fixed right-0 top-0 bottom-0 w-3/4 bg-white border-l border-gray-300 flex flex-col shadow-2xl"
-            style={{
-              animation: 'slideIn 0.3s ease-in-out',
-            }}
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-gray-300 flex-shrink-0">
-              <h3 className="text-sm font-semibold text-gray-900">
-                Evaluation Result #{selectedResult.evalId}
-              </h3>
-              <button
-                onClick={() => setSelectedResult(null)}
-                className="text-gray-600 hover:text-gray-900 transition-colors p-1"
-                title="Close (Esc)"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60]" onClick={() => setSelectedResult(null)} style={{ animation: 'fadeIn 0.2s ease-out' }} />
+          <div className="fixed right-0 top-0 bottom-0 w-full sm:w-2/3 lg:w-1/2 bg-[#09090b] border-l border-white/10 flex flex-col shadow-2xl z-[70]" style={{ animation: 'slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}>
+            <div className="flex items-center justify-between px-8 py-6 border-b border-white/10 bg-zinc-950 flex-shrink-0">
+              <div className="flex items-center gap-4">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${selectedResult.passed ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'}`}>
+                  {selectedResult.passed ? <CheckCircle2 className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-white uppercase tracking-widest">Evaluation Output #{selectedResult.evalId}</h3>
+                  <p className={`text-[10px] font-bold uppercase tracking-[0.2em] ${selectedResult.passed ? 'text-emerald-500' : 'text-red-500'}`}>
+                    {selectedResult.passed ? 'Validated Success' : 'Ground Truth Not Found'}
+                  </p>
+                </div>
+              </div>
+              <button onClick={() => setSelectedResult(null)} className="text-zinc-500 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-lg"><X className="w-5 h-5" /></button>
             </div>
-
-            {/* Content */}
-            <div className="flex-1 overflow-auto p-4 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Input Query</label>
-                <div className="p-2 bg-gray-50 rounded text-sm text-gray-900 font-mono break-words">
-                  {selectedResult.inputQuery}
+            <div className="flex-1 overflow-auto p-8 space-y-8 bg-[#0c0c0e]">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/5">
+                  <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-3">Input Query</p>
+                  <p className="text-[13px] text-white leading-relaxed font-medium italic">"{selectedResult.inputQuery}"</p>
+                </div>
+                <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/5">
+                  <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-3">Expected Ground Truth</p>
+                  <p className="text-xs text-indigo-400 font-mono font-bold">{selectedResult.expectedDocId}</p>
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Expected Document ID</label>
-                <div className="p-2 bg-gray-50 rounded text-sm text-gray-900 font-mono">
-                  {selectedResult.expectedDocId}
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Top {selectedResult.topN} Retrieved Documents</label>
-                <div className="space-y-2">
+                <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-4 flex items-center justify-between">
+                  Retrieved Buffer (Top {selectedResult.topN})
+                  {selectedResult.passed && <span className="text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded">Match found at rank #{selectedResult.retrievedPosition + 1}</span>}
+                </p>
+                <div className="space-y-3">
                   {selectedResult.retrievedDocIds.map((docId, idx) => (
-                    <div key={idx} className={`p-2 rounded text-sm font-mono ${
-                      docId === selectedResult.expectedDocId
-                        ? 'bg-green-50 border border-green-200 text-green-900'
-                        : 'bg-gray-50 border border-gray-200 text-gray-900'
-                    }`}>
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-xs">#{idx + 1}</span>
-                        <span className="flex-1 truncate">{docId}</span>
-                        {docId === selectedResult.expectedDocId && (
-                          <span className="text-green-700 font-bold">✓</span>
-                        )}
+                    <div key={idx} className={`p-4 rounded-xl border transition-all ${docId === selectedResult.expectedDocId ? 'bg-emerald-500/[0.03] border-emerald-500/30 ring-1 ring-emerald-500/20 shadow-lg shadow-emerald-500/5' : 'bg-black/40 border-white/5 opacity-60 hover:opacity-100'}`}>
+                      <div className="flex items-center gap-4">
+                        <span className={`w-6 h-6 rounded-md flex items-center justify-center font-mono text-[10px] font-bold ${docId === selectedResult.expectedDocId ? 'bg-emerald-500 text-white' : 'bg-zinc-800 text-zinc-500'}`}>
+                          {idx + 1}
+                        </span>
+                        <span className={`flex-1 font-mono text-[11px] truncate ${docId === selectedResult.expectedDocId ? 'text-emerald-400 font-bold' : 'text-zinc-500'}`}>
+                          {docId}
+                        </span>
+                        {docId === selectedResult.expectedDocId && <Sparkles className="w-4 h-4 text-emerald-500" />}
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Result</label>
-                <div className={`px-3 py-2 rounded text-xs font-semibold text-center ${
-                  selectedResult.passed
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-red-100 text-red-800'
-                }`}>
-                  {selectedResult.passed 
-                    ? `✓ PASSED (found at position ${selectedResult.retrievedPosition + 1})` 
-                    : '✗ FAILED (not in top results)'}
-                </div>
-              </div>
             </div>
           </div>
         </>
       )}
 
-      {/* All Evals Results Popover */}
+      {/* Suite Summary Popover */}
       {allEvalsResult && (
         <>
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black bg-opacity-50 animate-fade-in"
-            onClick={() => setAllEvalsResult(null)}
-            style={{
-              animation: 'fadeIn 0.3s ease-in-out',
-            }}
-          />
-
-          {/* Popover Panel */}
-          <div
-            className="fixed right-0 top-0 bottom-0 w-3/4 bg-white border-l border-gray-300 flex flex-col shadow-2xl"
-            style={{
-              animation: 'slideIn 0.3s ease-in-out',
-            }}
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-gray-300 flex-shrink-0">
-              <h3 className="text-sm font-semibold text-gray-900">
-                All Evaluations Results
-              </h3>
-              <button
-                onClick={() => setAllEvalsResult(null)}
-                className="text-gray-600 hover:text-gray-900 transition-colors p-1"
-                title="Close (Esc)"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            </div>
-
-            {/* Content */}
-            <div className="flex-1 overflow-auto p-4 space-y-4">
-              {/* Summary Stats */}
-              <div className="grid grid-cols-4 gap-3">
-                <div className="bg-blue-50 rounded p-3">
-                  <div className="text-xs text-blue-700 font-semibold">Total</div>
-                  <div className="text-2xl font-bold text-blue-900">
-                    {allEvalsResult.summary.total}
-                  </div>
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60]" onClick={() => setAllEvalsResult(null)} style={{ animation: 'fadeIn 0.2s ease-out' }} />
+          <div className="fixed right-0 top-0 bottom-0 w-full sm:w-2/3 lg:w-1/2 bg-[#09090b] border-l border-white/10 flex flex-col shadow-2xl z-[70]" style={{ animation: 'slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}>
+            <div className="flex items-center justify-between px-8 py-6 border-b border-white/10 bg-zinc-950 flex-shrink-0">
+              <div className="flex items-center gap-4">
+                <div className="w-10 h-10 rounded-xl bg-indigo-600/10 flex items-center justify-center">
+                  <Layers className="w-5 h-5 text-indigo-400" />
                 </div>
-                <div className="bg-green-50 rounded p-3">
-                  <div className="text-xs text-green-700 font-semibold">Passed</div>
-                  <div className="text-2xl font-bold text-green-900">
-                    {allEvalsResult.summary.passed}
-                  </div>
-                </div>
-                <div className="bg-red-50 rounded p-3">
-                  <div className="text-xs text-red-700 font-semibold">Failed</div>
-                  <div className="text-2xl font-bold text-red-900">
-                    {allEvalsResult.summary.failed}
-                  </div>
-                </div>
-                <div className={`rounded p-3 ${
-                  allEvalsResult.summary.passRate >= 75 ? 'bg-green-50' : 
-                  allEvalsResult.summary.passRate >= 50 ? 'bg-yellow-50' :
-                  'bg-red-50'
-                }`}>
-                  <div className={`text-xs font-semibold ${
-                    allEvalsResult.summary.passRate >= 75 ? 'text-green-700' :
-                    allEvalsResult.summary.passRate >= 50 ? 'text-yellow-700' :
-                    'text-red-700'
-                  }`}>
-                    Pass Rate
-                  </div>
-                  <div className={`text-2xl font-bold ${
-                    allEvalsResult.summary.passRate >= 75 ? 'text-green-900' :
-                    allEvalsResult.summary.passRate >= 50 ? 'text-yellow-900' :
-                    'text-red-900'
-                  }`}>
-                    {allEvalsResult.summary.passRate.toFixed(1)}%
-                  </div>
+                <div>
+                  <h3 className="text-sm font-bold text-white uppercase tracking-widest">Suite Summary</h3>
+                  <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-[0.2em]">Full pipeline performance metrics</p>
                 </div>
               </div>
-
-              {/* Results Table */}
-              <div className="mt-4">
-                <label className="block text-xs font-semibold text-gray-700 mb-2">Individual Results</label>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="bg-gray-100 border-b border-gray-200">
-                        <th className="px-3 py-2 text-left font-semibold text-gray-700">ID</th>
-                        <th className="px-3 py-2 text-left font-semibold text-gray-700">Query</th>
-                        <th className="px-3 py-2 text-left font-semibold text-gray-700">Expected</th>
-                        <th className="px-3 py-2 text-left font-semibold text-gray-700">Top Retrieved</th>
-                        <th className="px-3 py-2 text-left font-semibold text-gray-700">Position</th>
-                        <th className="px-3 py-2 text-left font-semibold text-gray-700">Result</th>
+              <button onClick={() => setAllEvalsResult(null)} className="text-zinc-500 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-lg"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="flex-1 overflow-auto p-8 space-y-8 bg-[#0c0c0e]">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                  { label: 'Total Runs', value: allEvalsResult.summary.total, color: 'text-zinc-400', bg: 'bg-white/5' },
+                  { label: 'Passed', value: allEvalsResult.summary.passed, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
+                  { label: 'Failed', value: allEvalsResult.summary.failed, color: 'text-red-400', bg: 'bg-red-500/10' },
+                  { label: 'Accuracy', value: `${allEvalsResult.summary.passRate.toFixed(1)}%`, color: 'text-indigo-400', bg: 'bg-indigo-500/10' }
+                ].map(stat => (
+                  <div key={stat.label} className={`p-4 rounded-2xl border border-white/5 ${stat.bg}`}>
+                    <p className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest mb-2">{stat.label}</p>
+                    <p className={`text-2xl font-bold tracking-tight ${stat.color}`}>{stat.value}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="overflow-hidden rounded-3xl border border-white/5 bg-zinc-950/50">
+                <table className="w-full text-[10px] font-mono border-collapse">
+                  <thead>
+                    <tr className="bg-zinc-950 border-b border-white/10 text-zinc-500">
+                      <th className="px-4 py-3 text-left">UID</th>
+                      <th className="px-4 py-3 text-left">Query Fragment</th>
+                      <th className="px-4 py-3 text-right">Rank</th>
+                      <th className="px-4 py-3 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.04]">
+                    {allEvalsResult.results.map((res) => (
+                      <tr key={res.evalId} className="group hover:bg-white/[0.02] transition-colors">
+                        <td className="px-4 py-3 text-zinc-600 font-bold">{res.evalId}</td>
+                        <td className="px-4 py-3 text-zinc-300 font-bold max-w-xs truncate italic">"{res.inputQuery}"</td>
+                        <td className="px-4 py-3 text-right text-zinc-400 font-bold">{res.passed ? `#${res.retrievedPosition + 1}` : '—'}</td>
+                        <td className="px-4 py-3 text-right">
+                          <span className={`inline-flex px-1.5 py-0.5 rounded font-bold uppercase ${res.passed ? 'bg-emerald-500/10 text-emerald-500' : 'bg-red-500/10 text-red-500'}`}>
+                            {res.passed ? 'Pass' : 'Fail'}
+                          </span>
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {allEvalsResult.results.map((result) => (
-                        <tr key={result.evalId} className="border-b border-gray-200 hover:bg-gray-50">
-                          <td className="px-3 py-2 font-mono text-gray-900">{result.evalId}</td>
-                          <td className="px-3 py-2 text-gray-700 max-w-xs truncate font-mono">{result.inputQuery}</td>
-                          <td className="px-3 py-2 text-gray-700 font-mono truncate">
-                            {result.expectedDocId.substring(0, 8)}...
-                          </td>
-                          <td className="px-3 py-2 text-gray-700 font-mono truncate">
-                            {result.retrievedDocIds[0]?.substring(0, 8) || 'none'}...
-                          </td>
-                          <td className="px-3 py-2 text-gray-700">
-                            {result.passed ? `#${result.retrievedPosition + 1}` : '-'}
-                          </td>
-                          <td className="px-3 py-2">
-                            <span className={`inline-block px-2 py-1 rounded text-xs font-semibold ${
-                              result.passed
-                                ? 'bg-green-100 text-green-800'
-                                : 'bg-red-100 text-red-800'
-                            }`}>
-                              {result.passed ? '✓ Pass' : '✗ Fail'}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
         </>
       )}
 
-      {/* Delete All Confirmation Modal */}
+      {/* Delete Confirmation Overlay */}
       {showDeleteAllModal && (
-        <>
-          <div
-            className="fixed inset-0 bg-black bg-opacity-50 animate-fade-in z-40"
-            onClick={() => setShowDeleteAllModal(false)}
-            style={{ animation: 'fadeIn 0.3s ease-in-out' }}
-          />
-          <div
-            className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg shadow-xl p-6 z-50 max-w-sm w-full mx-4"
-            style={{ animation: 'slideIn 0.3s ease-in-out' }}
-          >
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Delete All Evaluations?</h3>
-            <p className="text-sm text-gray-600 mb-4">
-              This will permanently delete all {evals.length} evaluations. This cannot be undone.
-            </p>
-            <p className="text-sm text-gray-600 mb-4">
-              Type <span className="font-mono font-bold">DELETE ALL</span> in the field below to confirm:
-            </p>
-            <input
-              type="text"
-              value={deleteAllConfirm}
-              onChange={(e) => setDeleteAllConfirm(e.target.value)}
-              placeholder="Type DELETE ALL"
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-red-500 mb-4"
-            />
-            <div className="flex gap-3 justify-end">
+        <div className="fixed inset-0 flex items-center justify-center z-[100] p-6">
+          <div className="absolute inset-0 bg-black/80 backdrop-blur-md" onClick={() => setShowDeleteAllModal(false)} />
+          <div className="relative w-full max-w-md bg-zinc-950 border border-red-500/20 rounded-3xl p-8 shadow-2xl shadow-red-500/5" style={{ animation: 'slideUp 0.3s ease-out' }}>
+            <div className="w-16 h-16 bg-red-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <AlertTriangle className="w-8 h-8 text-red-500" />
+            </div>
+            <h3 className="text-xl font-bold text-white text-center mb-2 tracking-tight">Destructive Action</h3>
+            <p className="text-sm text-zinc-500 text-center mb-8">This will permanently delete the entire evaluation suite. This action cannot be reversed.</p>
+            <div className="space-y-6">
+              <div>
+                <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest text-center mb-3">Type "DELETE ALL" to confirm</p>
+                <input
+                  type="text"
+                  value={deleteAllConfirm}
+                  onChange={(e) => setDeleteAllConfirm(e.target.value)}
+                  className="w-full px-4 py-3 bg-black border border-white/10 rounded-xl text-center font-bold text-red-400 focus:border-red-500 focus:outline-none transition-all placeholder-zinc-800"
+                  placeholder="DELETE ALL"
+                />
+              </div>
+              <div className="flex gap-3">
+                <button
+                  onClick={handleDeleteAllEvals}
+                  disabled={deleteAllConfirm !== 'DELETE ALL'}
+                  className="flex-1 py-3 bg-red-600 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-red-500 disabled:bg-zinc-900 disabled:text-zinc-800 transition-all"
+                >
+                  Confirm Wipe
+                </button>
+                <button
+                  onClick={() => setShowDeleteAllModal(false)}
+                  className="flex-1 py-3 bg-white/5 text-zinc-400 text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-white/10 transition-all"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Individual Confirm Overlay */}
+      {deleteConfirmId !== null && (
+        <div className="fixed inset-0 flex items-center justify-center z-[100] p-6">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDeleteConfirmId(null)} />
+          <div className="relative w-full max-w-xs bg-zinc-950 border border-white/10 rounded-3xl p-6 shadow-2xl" style={{ animation: 'slideUp 0.2s ease-out' }}>
+            <p className="text-sm text-zinc-300 font-bold text-center mb-6">Remove evaluation #{deleteConfirmId}?</p>
+            <div className="flex gap-2">
               <button
-                onClick={() => {
-                  setShowDeleteAllModal(false);
-                  setDeleteAllConfirm('');
-                }}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded hover:bg-gray-200 transition-colors"
+                onClick={() => handleDeleteEval(deleteConfirmId)}
+                className="flex-1 py-2.5 bg-red-600 text-white text-[10px] font-bold uppercase tracking-widest rounded-xl hover:bg-red-500 transition-all"
+              >
+                Delete
+              </button>
+              <button
+                onClick={() => setDeleteConfirmId(null)}
+                className="flex-1 py-2.5 bg-white/5 text-zinc-500 text-[10px] font-bold uppercase tracking-widest rounded-xl hover:bg-white/10 transition-all"
               >
                 Cancel
               </button>
-              <button
-                onClick={handleDeleteAllEvals}
-                disabled={deleteAllConfirm !== 'DELETE ALL'}
-                className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
-              >
-                Delete All
-              </button>
             </div>
           </div>
-        </>
+        </div>
       )}
 
-      <style jsx>{`
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-        @keyframes slideIn {
-          from {
-            transform: translateX(100%);
-          }
-          to {
-            transform: translateX(0);
-          }
-        }
+      <style>{`
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.05); border-radius: 10px; }
       `}</style>
     </div>
   );
 }
-

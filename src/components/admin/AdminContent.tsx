@@ -9,6 +9,7 @@ import ChatPanel from './ChatPanel';
 import BotIntegrationPanel from './BotIntegrationPanel';
 import { useEffect, useState, useTransition } from 'react';
 import { executeCommandAction } from '@/app/admin/actions';
+import { Loader2 } from 'lucide-react';
 
 interface AdminContentProps {
   selectedCommand: string | null;
@@ -17,10 +18,6 @@ interface AdminContentProps {
   onRowClick: (row: unknown) => void;
 }
 
-/**
- * Map of command names to their panel components
- * Centralized component routing for cleaner, more maintainable code
- */
 const panelMap: Record<string, React.ComponentType<{ onRowClick?: (row: unknown) => void }>> = {
   pipeline: SyncPipelinePanel,
   pipelineControl: SyncPipelinePanel,
@@ -33,9 +30,6 @@ const panelMap: Record<string, React.ComponentType<{ onRowClick?: (row: unknown)
   botIntegration: BotIntegrationPanel,
 };
 
-/**
- * Commands that don't auto-execute (have dedicated panels instead)
- */
 const panelOnlyCommands = new Set(Object.keys(panelMap));
 
 export default function AdminContent({
@@ -49,7 +43,6 @@ export default function AdminContent({
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
-    // Skip auto-execution for special panel-only commands
     if (!selectedCommand || panelOnlyCommands.has(selectedCommand)) {
       return;
     }
@@ -68,52 +61,59 @@ export default function AdminContent({
 
   if (!selectedCommand) {
     return (
-      <div className="flex-1 flex items-center justify-center border-r border-gray-200">
-        <div className="text-center text-gray-500">
-          <p className="text-lg">Select a command from the left sidebar</p>
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#09090b]">
+        <div className="text-center p-8 rounded-2xl bg-white/[0.02] border border-white/5">
+          <p className="text-zinc-500 font-medium">Select a command from the sidebar</p>
         </div>
       </div>
     );
   }
 
-  // Render dedicated panel component if one exists for this command
   const PanelComponent = panelMap[selectedCommand];
   if (PanelComponent) {
-    return <PanelComponent onRowClick={onRowClick} />;
+    return (
+      <div className="flex-1 overflow-auto bg-[#09090b]">
+        <PanelComponent onRowClick={onRowClick} />
+      </div>
+    );
   }
 
   if (isPending) {
     return (
-      <div className="flex-1 flex items-center justify-center border-r border-gray-200">
-        <div className="text-gray-600">Loading...</div>
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#09090b]">
+        <Loader2 className="w-8 h-8 text-indigo-500 animate-spin mb-4" />
+        <div className="text-zinc-500 font-medium">Fetching data...</div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex-1 flex items-center justify-center border-r border-gray-200">
-        <div className="text-red-600 font-mono text-sm">Error: {error}</div>
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#09090b]">
+        <div className="p-6 rounded-2xl bg-red-500/5 border border-red-500/20 text-red-400 font-mono text-sm max-w-md text-center">
+          <p className="font-bold mb-2">Command Failed</p>
+          <p>{error}</p>
+        </div>
       </div>
     );
   }
 
   if (!data?.success || !data.data) {
     return (
-      <div className="flex-1 flex items-center justify-center border-r border-gray-200">
-        <div className="text-gray-500 font-mono text-sm">
-          {data?.error || 'No data available'}
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#09090b]">
+        <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 text-zinc-500 font-mono text-sm">
+          {data?.error || 'No records found'}
         </div>
       </div>
     );
   }
 
   return (
-          <div className="flex-1 border-r border-gray-200 overflow-auto">
-        <AdminTable 
-          data={data}
-          onRowClick={onRowClick}
-        />
-      </div>
+    <div className="flex-1 overflow-auto bg-[#09090b]">
+      <AdminTable 
+        data={data}
+        onRowClick={onRowClick}
+      />
+    </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { DocumentWithChunkStatus } from '@/lib/actions/types';
+import { Search, ChevronUp, ChevronDown, ChevronsUpDown, Filter } from 'lucide-react';
 
 type FilterStatus = 'all' | 'needs-chunking' | 'partial-embed' | 'fully-embed';
 type FilterActive = 'all' | 'active' | 'deleted';
@@ -34,41 +35,31 @@ export default function DocumentTable({
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
-      // Toggle sort order if clicking the same field
       setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
     } else {
-      // Set new field and default to ascending
       setSortField(field);
       setSortOrder('asc');
     }
   };
 
-  const getSortIndicator = (field: SortField) => {
-    if (sortField !== field) return ' ⇅';
-    return sortOrder === 'asc' ? ' ↑' : ' ↓';
+  const SortIcon = ({ field }: { field: SortField }) => {
+    if (sortField !== field) return <ChevronsUpDown className="w-3 h-3 opacity-30" />;
+    return sortOrder === 'asc' ? <ChevronUp className="w-3 h-3 text-indigo-400" /> : <ChevronDown className="w-3 h-3 text-indigo-400" />;
   };
+
   const getEmbeddingPercentage = (doc: DocumentWithChunkStatus): number => {
     if (!doc.chunks || doc.chunks.length === 0) return 0;
     const embedded = doc.chunks.filter((c) => c.embedded).length;
     return Math.round((embedded / doc.chunks.length) * 100);
   };
 
-  const getStatusBadge = (doc: DocumentWithChunkStatus): string => {
-    if (doc.needsChunking) return 'Needs Chunking';
-    if (!doc.chunks || doc.chunks.length === 0) return 'No Chunks';
+  const getStatusBadge = (doc: DocumentWithChunkStatus): { label: string; color: string; bg: string } => {
+    if (doc.needsChunking) return { label: 'Stale', color: 'text-amber-400', bg: 'bg-amber-500/10' };
+    if (!doc.chunks || doc.chunks.length === 0) return { label: 'Empty', color: 'text-zinc-500', bg: 'bg-zinc-500/10' };
     const embedded = doc.chunks.filter((c) => c.embedded).length;
-    if (embedded === 0) return 'No Embeddings';
-    if (embedded === doc.chunks.length) return 'Complete';
-    return 'Partial Embedding';
-  };
-
-  const getStatusColor = (doc: DocumentWithChunkStatus): string => {
-    if (doc.needsChunking) return 'bg-yellow-100 text-yellow-800';
-    if (!doc.chunks || doc.chunks.length === 0) return 'bg-gray-100 text-gray-800';
-    const embedded = doc.chunks.filter((c) => c.embedded).length;
-    if (embedded === 0) return 'bg-blue-100 text-blue-800';
-    if (embedded === doc.chunks.length) return 'bg-green-100 text-green-800';
-    return 'bg-blue-100 text-blue-800';
+    if (embedded === 0) return { label: 'Pending', color: 'text-blue-400', bg: 'bg-blue-500/10' };
+    if (embedded === doc.chunks.length) return { label: 'Synced', color: 'text-emerald-400', bg: 'bg-emerald-500/10' };
+    return { label: 'Partial', color: 'text-indigo-400', bg: 'bg-indigo-500/10' };
   };
 
   const getFilteredDocuments = (): DocumentWithChunkStatus[] => {
@@ -79,9 +70,7 @@ export default function DocumentTable({
 
       if (filterStatus !== 'all') {
         if (filterStatus === 'needs-chunking' && !doc.needsChunking) return false;
-        if (filterStatus === 'partial-embed' && (doc.needsChunking || !doc.chunks || doc.chunks.length === 0)) {
-          return false;
-        }
+        if (filterStatus === 'partial-embed' && (doc.needsChunking || !doc.chunks || doc.chunks.length === 0)) return false;
         if (filterStatus === 'partial-embed') {
           const embedded = doc.chunks?.filter((c) => c.embedded).length || 0;
           if (embedded === 0 || embedded === doc.chunks?.length) return false;
@@ -99,175 +88,141 @@ export default function DocumentTable({
       return true;
     });
 
-    // Apply sorting
-    const sorted = [...filtered].sort((a, b) => {
+    return [...filtered].sort((a, b) => {
       let aVal: string | number = '';
       let bVal: string | number = '';
 
       switch (sortField) {
-        case 'id':
-          aVal = parseInt(a.id) || 0;
-          bVal = parseInt(b.id) || 0;
-          break;
-        case 'docName':
-          aVal = a.docName.toLowerCase();
-          bVal = b.docName.toLowerCase();
-          break;
-        case 'outlineDocId':
-          aVal = a.outlineDocId.toLowerCase();
-          bVal = b.outlineDocId.toLowerCase();
-          break;
-        case 'contentLength':
-          aVal = a.contentLength || 0;
-          bVal = b.contentLength || 0;
-          break;
-        case 'tokenCount':
-          aVal = a.tokenCount || 0;
-          bVal = b.tokenCount || 0;
-          break;
-        case 'chunkCount':
-          aVal = a.chunkCount || 0;
-          bVal = b.chunkCount || 0;
-          break;
-        case 'embeddingCoverage':
-          aVal = a.embeddingCoverage || 0;
-          bVal = b.embeddingCoverage || 0;
-          break;
-        case 'status':
-          aVal = getStatusBadge(a).toLowerCase();
-          bVal = getStatusBadge(b).toLowerCase();
-          break;
+        case 'id': aVal = parseInt(a.id) || 0; bVal = parseInt(b.id) || 0; break;
+        case 'docName': aVal = a.docName.toLowerCase(); bVal = b.docName.toLowerCase(); break;
+        case 'outlineDocId': aVal = a.outlineDocId.toLowerCase(); bVal = b.outlineDocId.toLowerCase(); break;
+        case 'contentLength': aVal = a.contentLength || 0; bVal = b.contentLength || 0; break;
+        case 'tokenCount': aVal = a.tokenCount || 0; bVal = b.tokenCount || 0; break;
+        case 'chunkCount': aVal = a.chunkCount || 0; bVal = b.chunkCount || 0; break;
+        case 'embeddingCoverage': aVal = a.embeddingCoverage || 0; bVal = b.embeddingCoverage || 0; break;
+        case 'status': aVal = getStatusBadge(a).label.toLowerCase(); bVal = getStatusBadge(b).label.toLowerCase(); break;
       }
 
       if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
       if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
       return 0;
     });
-
-    return sorted;
   };
 
   const filteredDocs = getFilteredDocuments();
 
   return (
-    <div className="rounded border border-gray-200 bg-white p-4">
-      <div className="mb-4 font-medium text-gray-900">Document Status</div>
-
-      <div className="mb-4 flex gap-4">
-        <input
-          type="text"
-          placeholder="Search documents..."
-          value={searchTerm}
-          onChange={(e) => onSearchChange(e.target.value)}
-          className="flex-1 rounded border border-gray-200 px-3 py-2 text-sm"
-        />
-        <select
-          value={filterStatus}
-          onChange={(e) => onFilterStatusChange(e.target.value as FilterStatus)}
-          className="rounded border border-gray-200 px-3 py-2 text-sm"
-        >
-          <option value="all">All Status</option>
-          <option value="needs-chunking">Needs Chunking</option>
-          <option value="partial-embed">Partial Embedding</option>
-          <option value="fully-embed">Fully Embedded</option>
-        </select>
-        <select
-          value={filterActive}
-          onChange={(e) => onFilterActiveChange(e.target.value as FilterActive)}
-          className="rounded border border-gray-200 px-3 py-2 text-sm"
-        >
-          <option value="all">All Documents</option>
-          <option value="active">Active Only</option>
-          <option value="deleted">Deleted Only</option>
-        </select>
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row gap-4 items-center">
+        <div className="relative flex-1 group">
+          <input
+            type="text"
+            placeholder="Search documents by name..."
+            value={searchTerm}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 bg-white/[0.02] border border-white/10 rounded-xl text-sm text-white placeholder-zinc-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"
+          />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-700 group-focus-within:text-indigo-400 transition-colors" />
+        </div>
+        
+        <div className="flex gap-2 w-full md:w-auto">
+          <div className="relative flex-1 md:w-48">
+            <select
+              value={filterStatus}
+              onChange={(e) => onFilterStatusChange(e.target.value as FilterStatus)}
+              className="w-full pl-3 pr-8 py-2.5 bg-white/[0.02] border border-white/10 rounded-xl text-sm text-zinc-400 appearance-none focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+            >
+              <option value="all">All Sync Status</option>
+              <option value="needs-chunking">Stale Documents</option>
+              <option value="partial-embed">Partial Sync</option>
+              <option value="fully-embed">Fully Synced</option>
+            </select>
+            <Filter className="absolute right-3 top-1/2 -translate-y-1/2 w-3 h-3 text-zinc-600 pointer-events-none" />
+          </div>
+          
+          <div className="relative flex-1 md:w-40">
+            <select
+              value={filterActive}
+              onChange={(e) => onFilterActiveChange(e.target.value as FilterActive)}
+              className="w-full pl-3 pr-8 py-2.5 bg-white/[0.02] border border-white/10 rounded-xl text-sm text-zinc-400 appearance-none focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+            >
+              <option value="all">Lifecycle: All</option>
+              <option value="active">Active Only</option>
+              <option value="deleted">Deleted Only</option>
+            </select>
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3 h-3 text-zinc-600 pointer-events-none" />
+          </div>
+        </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-gray-200">
-              <th 
-                className="cursor-pointer px-3 py-2 text-left font-medium text-gray-600 hover:bg-gray-50 select-none"
-                onClick={() => handleSort('id')}
-                title="Click to sort by Document ID"
-              >
-                ID{getSortIndicator('id')}
-              </th>
-              <th 
-                className="cursor-pointer px-3 py-2 text-left font-medium text-gray-600 hover:bg-gray-50 select-none"
-                onClick={() => handleSort('docName')}
-                title="Click to sort by Document Name"
-              >
-                Document Name{getSortIndicator('docName')}
-              </th>
-              <th 
-                className="cursor-pointer px-3 py-2 text-left font-medium text-gray-600 hover:bg-gray-50 select-none"
-                onClick={() => handleSort('outlineDocId')}
-                title="Click to sort by Outline ID"
-              >
-                Outline ID{getSortIndicator('outlineDocId')}
-              </th>
-              <th 
-                className="cursor-pointer px-3 py-2 text-right font-medium text-gray-600 hover:bg-gray-50 select-none"
-                onClick={() => handleSort('contentLength')}
-                title="Click to sort by Content Length"
-              >
-                Content Length{getSortIndicator('contentLength')}
-              </th>
-              <th 
-                className="cursor-pointer px-3 py-2 text-right font-medium text-gray-600 hover:bg-gray-50 select-none"
-                onClick={() => handleSort('tokenCount')}
-                title="Click to sort by Tokens"
-              >
-                Tokens{getSortIndicator('tokenCount')}
-              </th>
-              <th 
-                className="cursor-pointer px-3 py-2 text-right font-medium text-gray-600 hover:bg-gray-50 select-none"
-                onClick={() => handleSort('chunkCount')}
-                title="Click to sort by Chunks"
-              >
-                Chunks{getSortIndicator('chunkCount')}
-              </th>
-              <th 
-                className="cursor-pointer px-3 py-2 text-right font-medium text-gray-600 hover:bg-gray-50 select-none"
-                onClick={() => handleSort('embeddingCoverage')}
-                title="Click to sort by Coverage"
-              >
-                Coverage{getSortIndicator('embeddingCoverage')}
-              </th>
-              <th 
-                className="cursor-pointer px-3 py-2 text-left font-medium text-gray-600 hover:bg-gray-50 select-none"
-                onClick={() => handleSort('status')}
-                title="Click to sort by Status"
-              >
-                Status{getSortIndicator('status')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredDocs.map((doc) => (
-              <tr
-                key={doc.id}
-                onClick={() => onRowClick?.(doc)}
-                className="cursor-pointer border-b border-gray-100 hover:bg-gray-50"
-              >
-                <td className="px-3 py-2 font-mono text-xs text-gray-500">{doc.id}</td>
-                <td className="px-3 py-2">{doc.docName}</td>
-                <td className="px-3 py-2 font-mono text-xs text-gray-500">{doc.outlineDocId}</td>
-                <td className="px-3 py-2 text-right text-gray-600">{doc.contentLength ? (doc.contentLength / 1024).toFixed(1) : '0'} KB</td>
-                <td className="px-3 py-2 text-right text-gray-600">{doc.tokenCount || 0}</td>
-                <td className="px-3 py-2 text-right text-gray-600">{doc.chunks?.length || 0}</td>
-                <td className="px-3 py-2 text-right text-gray-600">{getEmbeddingPercentage(doc)}%</td>
-                <td className="px-3 py-2">
-                  <span className={`rounded px-2 py-1 text-xs font-medium ${getStatusColor(doc)}`}>
-                    {getStatusBadge(doc)}
-                  </span>
-                </td>
+      <div className="overflow-hidden rounded-3xl border border-white/5 bg-zinc-950/50">
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-white/10 bg-zinc-950">
+                {[
+                  { id: 'id', label: 'ID', align: 'left', width: 'w-16' },
+                  { id: 'docName', label: 'Document Name', align: 'left' },
+                  { id: 'outlineDocId', label: 'Outline ID', align: 'left', font: 'font-mono' },
+                  { id: 'contentLength', label: 'Size', align: 'right' },
+                  { id: 'tokenCount', label: 'Tokens', align: 'right' },
+                  { id: 'chunkCount', label: 'Chunks', align: 'right' },
+                  { id: 'embeddingCoverage', label: 'Coverage', align: 'right' },
+                  { id: 'status', label: 'Status', align: 'left' },
+                ].map((col) => (
+                  <th 
+                    key={col.id}
+                    onClick={() => handleSort(col.id as SortField)}
+                    className={`px-4 py-4 text-${col.align} font-bold text-zinc-500 uppercase tracking-widest cursor-pointer hover:bg-white/[0.02] transition-colors select-none ${col.width || ''}`}
+                  >
+                    <div className={`flex items-center gap-2 ${col.align === 'right' ? 'justify-end' : 'justify-start'}`}>
+                      {col.label}
+                      <SortIcon field={col.id as SortField} />
+                    </div>
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {filteredDocs.length === 0 && <div className="p-4 text-center text-sm text-gray-500">No documents found</div>}
+            </thead>
+            <tbody className="divide-y divide-white/[0.04]">
+              {filteredDocs.map((doc) => {
+                const badge = getStatusBadge(doc);
+                return (
+                  <tr
+                    key={doc.id}
+                    onClick={() => onRowClick?.(doc)}
+                    className="cursor-pointer hover:bg-white/[0.02] transition-colors group"
+                  >
+                    <td className="px-4 py-3.5 font-mono text-[10px] text-zinc-600">{doc.id}</td>
+                    <td className="px-4 py-3.5 font-bold text-zinc-300 group-hover:text-indigo-400 transition-colors">{doc.docName}</td>
+                    <td className="px-4 py-3.5 font-mono text-[10px] text-zinc-600 opacity-60">{doc.outlineDocId.substring(0, 8)}...</td>
+                    <td className="px-4 py-3.5 text-right text-zinc-500 font-mono">{doc.contentLength ? (doc.contentLength / 1024).toFixed(1) : '0'} KB</td>
+                    <td className="px-4 py-3.5 text-right text-zinc-500 font-mono">{doc.tokenCount || 0}</td>
+                    <td className="px-4 py-3.5 text-right text-zinc-500 font-mono">{doc.chunks?.length || 0}</td>
+                    <td className="px-4 py-3.5 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <div className="w-12 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                          <div className="h-full bg-indigo-500" style={{ width: `${getEmbeddingPercentage(doc)}%` }} />
+                        </div>
+                        <span className="text-zinc-500 font-mono min-w-[3ch]">{getEmbeddingPercentage(doc)}%</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${badge.bg} ${badge.color}`}>
+                        {badge.label}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {filteredDocs.length === 0 && (
+            <div className="py-20 text-center">
+              <Search className="w-8 h-8 text-zinc-800 mx-auto mb-3" />
+              <p className="text-zinc-600 font-medium">No matching documents found in pipeline</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

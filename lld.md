@@ -2,10 +2,10 @@
 
 | Doc Type | System design |
 | ----- | :---- |
-| Assigned person | [Abraham Jeron](mailto:abraham.jeron@kalvium.community) |
-| Author | [Rohan Singh Jaglan](mailto:rohan.singh.s64@kalvium.community) |
+| Assigned person | [Core Developer](mailto:dev@cognisync.io) |
+| Author | [Lead Architect](mailto:architect@cognisync.io) |
 | Date | 3 Oct 2025 |
-| Review Status | [Anil Gulecha](mailto:anil@kalvium.community) Reviewed by Revcom   Overall approved. One quick suggestion \- I recommend using [next.js](http://next.js) as it’ll make implementation easy. |
+| Review Status | [Technical Reviewer](mailto:review@cognisync.io) Reviewed by Revcom   Overall approved. One quick suggestion \- I recommend using [next.js](http://next.js) as it’ll make implementation easy. |
 | This document outlines the low-level design for the backend system of the CogniSync Assistant. The primary goal is to create a robust and scalable service that can receive document data from an Outline wiki ,process and store this data as vector embeddings in a PostgreSQL database, and expose an API for performing Retrieval Augmented Generation (RAG) to answer user queries. |  |
 
 ##   1\. Technology Stack
@@ -341,14 +341,14 @@ Backend is the **source of truth** in this method.
 We will use Prisma ORM for schema management and migrations. Documents will not be chunked; the entire document from Outline will be converted into a single vector and stored.
 
 Drawsql Diagram:  
-Link-[https://drawsql.app/teams/kalviumlabs-1/diagrams/updateddiagram](https://drawsql.app/teams/kalviumlabs-1/diagrams/updateddiagram)
+Link-[https://drawsql.app/teams/cognisync/diagrams/updateddiagram](https://drawsql.app/teams/cognisync/diagrams/updateddiagram)
 
 ![][image1]
 
 Note-\> We were not able to give the data and time in the table for createdAt , updatedAt, right now in the table it’s timestamp.
 
 Database Connection:  
-The system will connect to AWS RDS using credentials shared with the Kalvium Labs team.
+The system will connect to the production database using environment-provided credentials.
 
 ## **4\. Enhanced Architecture:** *Note: While the current implementation is CLI-focused, the core logic and database schema are designed for a production-ready, stateful API.*
 

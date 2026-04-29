@@ -12,8 +12,8 @@ export default function AdminTable({ data, onRowClick }: AdminTableProps) {
 
   if (!rows.length) {
     return (
-      <div className="p-4 text-gray-500 text-sm font-mono">
-        No results
+      <div className="p-8 text-zinc-500 text-sm font-mono text-center">
+        No records found in this view.
       </div>
     );
   }
@@ -25,13 +25,13 @@ export default function AdminTable({ data, onRowClick }: AdminTableProps) {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-xs font-mono border-collapse">
+      <table className="w-full text-[11px] font-mono border-collapse border-white/[0.04]">
         <thead>
-          <tr className="sticky top-0 bg-gray-100 border-b border-gray-300">
+          <tr className="sticky top-0 bg-zinc-900 border-b border-white/10 z-10 shadow-sm">
             {headers.map((header) => (
               <th
                 key={header}
-                className="px-3 py-2 text-left text-gray-900 font-semibold whitespace-nowrap border-r border-gray-300 last:border-r-0"
+                className="px-3 py-2.5 text-left text-zinc-400 font-bold uppercase tracking-wider whitespace-nowrap border-r border-white/5 last:border-r-0"
               >
                 {header}
               </th>
@@ -43,7 +43,7 @@ export default function AdminTable({ data, onRowClick }: AdminTableProps) {
             <tr
               key={idx}
               onClick={() => onRowClick(row)}
-              className="border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition-colors"
+              className="border-b border-white/[0.04] hover:bg-white/[0.02] cursor-pointer transition-colors group"
             >
               {headers.map((header) => {
                 const value = (row as Record<string, unknown>)[header];
@@ -51,7 +51,7 @@ export default function AdminTable({ data, onRowClick }: AdminTableProps) {
                 return (
                   <td
                     key={`${idx}-${header}`}
-                    className="px-3 py-2 text-gray-700 whitespace-nowrap border-r border-gray-300 last:border-r-0 overflow-hidden text-ellipsis"
+                    className="px-3 py-2 text-zinc-400 group-hover:text-zinc-200 whitespace-nowrap border-r border-white/[0.04] last:border-r-0 overflow-hidden text-ellipsis"
                     title={String(displayValue)}
                   >
                     {displayValue}
@@ -68,7 +68,7 @@ export default function AdminTable({ data, onRowClick }: AdminTableProps) {
 
 function formatCellValue(value: unknown): string {
   if (value === null || value === undefined) return '—';
-  if (typeof value === 'boolean') return value ? 'true' : 'false';
+  if (typeof value === 'boolean') return value ? '✅' : '❌';
   if (typeof value === 'number') return value.toString();
   if (typeof value === 'string') return value;
   if (value instanceof Date) return value.toISOString();

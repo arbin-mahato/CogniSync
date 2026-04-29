@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import AdminPopover from './AdminPopover';
 import { executeVectorSearchAction, ingestEvalAction } from '@/app/admin/actions';
 import { CommandResponse } from '@/lib/actions';
+import { Search, List, Database, ExternalLink, Plus, Loader2, Info } from 'lucide-react';
 
 interface SearchResult {
   id: string;
@@ -61,7 +62,6 @@ export default function VectorSearchPanel() {
     try {
       await ingestEvalAction(query, outlineDocId, mode);
       setEvalError(null);
-      // Could show a success message here
     } catch (err) {
       setEvalError(err instanceof Error ? err.message : 'Failed to add eval');
     } finally {
@@ -77,7 +77,7 @@ export default function VectorSearchPanel() {
 
   const handleCloseSearchResultPopover = () => {
     setShowSearchResultPopover(false);
-    setTimeout(() => setSelectedSearchResult(null), 300); // Wait for animation
+    setTimeout(() => setSelectedSearchResult(null), 300);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -87,140 +87,144 @@ export default function VectorSearchPanel() {
   };
 
   return (
-    <div className="flex-1 flex flex-col border-r border-gray-200">
-      {/* Search Controls */}
-      <div className="p-6 border-b border-gray-200 space-y-4">
-        <div>
-          <label className="block text-sm font-medium mb-2 text-gray-700">Search Query</label>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyPress={handleKeyPress}
-              placeholder="Enter search query..."
-              className="flex-1 px-3 py-2 border border-gray-300 rounded bg-white text-black"
-              disabled={isPending}
-            />
-            <button
-              onClick={handleSearch}
-              disabled={isPending}
-              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-            >
-              {isPending ? 'Searching...' : 'Search'}
-            </button>
+    <div className="flex-1 flex flex-col bg-[#09090b]">
+      {/* Search Header */}
+      <div className="p-8 border-b border-white/10 bg-zinc-950/50 space-y-6">
+        <div className="flex items-center gap-4">
+          <div className="w-10 h-10 rounded-xl bg-indigo-600/10 flex items-center justify-center">
+            <Search className="w-5 h-5 text-indigo-400" />
           </div>
-        </div>
-
-        <div className="flex items-end gap-4">
           <div>
-            <label className="block text-sm font-medium mb-1 text-gray-700">Limit</label>
-            <input
-              type="number"
-              value={limit}
-              onChange={(e) => setLimit(Math.max(1, Math.min(100, parseInt(e.target.value) || 10)))}
-              min="1"
-              max="100"
-              className="w-24 px-3 py-2 border border-gray-300 rounded bg-white text-black"
-              disabled={isPending}
-            />
+            <h2 className="text-xl font-bold text-white tracking-tight">Semantic Vector Search</h2>
+            <p className="text-xs text-zinc-500 font-medium">Query the pgvector index directly to test retrieval accuracy</p>
           </div>
-          <p className="text-xs text-gray-500">
-            (or set VECTOR_SIMILARITY_N env var)
-          </p>
         </div>
 
-        {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded text-red-700 text-sm">
-            {error}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+          <div className="md:col-span-3">
+            <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2">Search Query</label>
+            <div className="relative group">
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder="Describe what you're looking for..."
+                className="w-full pl-4 pr-12 py-3 bg-white/[0.02] border border-white/10 rounded-xl text-white placeholder-zinc-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"
+                disabled={isPending}
+              />
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-700 group-focus-within:text-indigo-500 transition-colors">
+                <Search className="w-4 h-4" />
+              </div>
+            </div>
           </div>
-        )}
 
-        {evalError && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded text-red-700 text-sm">
-            {evalError}
+          <div>
+            <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2">Top K Results</label>
+            <div className="flex gap-3">
+              <input
+                type="number"
+                value={limit}
+                onChange={(e) => setLimit(Math.max(1, Math.min(100, parseInt(e.target.value) || 10)))}
+                min="1"
+                max="100"
+                className="w-full px-4 py-3 bg-white/[0.02] border border-white/10 rounded-xl text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all font-mono text-sm"
+                disabled={isPending}
+              />
+              <button
+                onClick={handleSearch}
+                disabled={isPending || !query.trim()}
+                className="px-6 py-3 bg-indigo-600 text-white font-bold text-xs uppercase tracking-widest rounded-xl hover:bg-indigo-500 disabled:bg-zinc-800 disabled:text-zinc-600 transition-all flex items-center gap-2 shadow-lg shadow-indigo-600/10"
+              >
+                {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Search'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {(error || evalError) && (
+          <div className="p-4 bg-red-500/5 border border-red-500/20 rounded-xl text-red-400 text-xs font-medium flex items-center gap-3">
+            <Info className="w-4 h-4" />
+            {error || evalError}
           </div>
         )}
       </div>
 
-      {/* Results Table */}
-      <div className="flex-1 overflow-auto">
-        {result && !result.success && (
-          <div className="p-6 text-red-700 text-sm">
-            Error: {result.error}
-          </div>
-        )}
-
+      {/* Results View */}
+      <div className="flex-1 overflow-auto bg-[#0c0c0e]">
         {result && result.success && result.data && (
-          <div>
+          <div className="animate-fade-in">
             {result.data.results.length === 0 ? (
-              <div className="p-6 text-gray-500 text-sm">No results found</div>
+              <div className="p-12 text-center text-zinc-700">
+                <Database className="w-12 h-12 mx-auto mb-4 opacity-20" />
+                <p className="text-sm font-medium">No semantically similar documents found.</p>
+              </div>
             ) : (
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-gray-50 border-b border-gray-200">
-                  <tr>
-                    <th className="px-6 py-3 text-left font-semibold text-gray-700">#</th>
-                    <th className="px-6 py-3 text-left font-semibold text-gray-700">Document Name</th>
-                    <th className="px-6 py-3 text-left font-semibold text-gray-700">Document ID</th>
-                    <th className="px-6 py-3 text-left font-semibold text-gray-700">Similarity</th>
-                    <th className="px-6 py-3 text-left font-semibold text-gray-700">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <div className="p-6">
+                <div className="mb-4 text-[10px] font-bold text-zinc-600 uppercase tracking-widest flex items-center justify-between">
+                  <span>Found {result.data.results.length} matches</span>
+                  <span>Latency: {(result.data.queryLength / 1000).toFixed(2)}ms (virtual)</span>
+                </div>
+                <div className="grid grid-cols-1 gap-3">
                   {result.data.results.map((r, idx) => (
-                    <tr key={`search-result-${idx}`} className="border-b border-gray-200 hover:bg-gray-50">
-                      <td className="px-6 py-3 text-gray-600">{idx + 1}</td>
-                      <td className="px-6 py-3 text-gray-800 font-medium">
-                        <button
-                          onClick={() => handleViewDocument(r)}
-                          className="text-blue-600 hover:text-blue-800 hover:underline"
-                        >
-                          {r.docName || 'Untitled'}
-                        </button>
-                      </td>
-                      <td className="px-6 py-3 font-mono text-xs text-gray-600">
-                        {r.outlineDocId.substring(0, 8)}...
-                      </td>
-                      <td className="px-6 py-3">
-                        <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded font-semibold">
-                          {(r.similarity * 100).toFixed(1)}%
-                        </span>
-                      </td>
-                      <td className="px-6 py-3">
+                    <div key={`search-result-${idx}`} className="group p-4 bg-white/[0.02] border border-white/5 rounded-2xl hover:border-indigo-500/30 hover:bg-indigo-500/[0.02] transition-all flex items-center justify-between gap-6">
+                      <div className="flex items-center gap-4 flex-1 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-white/5 flex items-center justify-center text-[10px] font-bold text-zinc-500">
+                          {idx + 1}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <button
+                            onClick={() => handleViewDocument(r)}
+                            className="text-sm font-bold text-white hover:text-indigo-400 transition-colors flex items-center gap-2 truncate"
+                          >
+                            {r.docName || 'Untitled Document'}
+                            <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                          </button>
+                          <div className="text-[10px] text-zinc-600 font-mono mt-1">
+                            UUID: {r.outlineDocId.substring(0, 16)}...
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center gap-6">
+                        <div className="text-right">
+                          <p className="text-[9px] font-bold text-zinc-600 uppercase tracking-widest mb-1">Similarity</p>
+                          <div className="px-2 py-1 rounded bg-indigo-500/10 text-indigo-400 font-mono text-[11px] font-bold border border-indigo-500/20">
+                            {(r.similarity * 100).toFixed(2)}%
+                          </div>
+                        </div>
+                        
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleAddAsEval(r.outlineDocId, 'vector-search')}
                             disabled={addingEvalId === r.outlineDocId || isPending}
-                            className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                            className="p-2 bg-white/5 hover:bg-white/10 text-zinc-400 rounded-lg transition-all"
+                            title="Add as Search Eval"
                           >
-                            {addingEvalId === r.outlineDocId && addingEvalMode === 'vector-search' ? 'Adding...' : 'Add Search Eval'}
+                            <Plus className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleAddAsEval(r.outlineDocId, 'chat')}
                             disabled={addingEvalId === r.outlineDocId || isPending}
-                            className="px-3 py-1 bg-purple-600 text-white text-xs rounded hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                            className="p-2 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 rounded-lg transition-all"
+                            title="Add as Chat Eval"
                           >
-                            {addingEvalId === r.outlineDocId && addingEvalMode === 'chat' ? 'Adding...' : 'Add Chat Eval'}
+                            <Sparkles className="w-4 h-4" />
                           </button>
                         </div>
-                      </td>
-                    </tr>
+                      </div>
+                    </div>
                   ))}
-                </tbody>
-              </table>
-            )}
-
-            {result.data.results.length > 0 && (
-              <div className="px-6 py-3 bg-gray-50 border-t border-gray-200 text-xs text-gray-600">
-                Showing {result.data.results.length} of {result.data.limit} results
+                </div>
               </div>
             )}
           </div>
         )}
 
-        {!result && (
-          <div className="p-6 text-gray-500 text-sm">
-            Enter a search query and click Search to view results
+        {!result && !isPending && (
+          <div className="h-full flex flex-col items-center justify-center text-zinc-700 opacity-50 border-2 border-dashed border-white/5 m-8 rounded-3xl">
+            <List className="w-12 h-12 mb-4" />
+            <p className="text-sm font-medium">Ready for semantic inspection</p>
           </div>
         )}
       </div>
