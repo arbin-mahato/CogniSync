@@ -1,0 +1,11 @@
+{
+  "conversationId": "minimal-example",
+  "chatHistory": [
+    {
+      "id": "msg-001",
+      "type": "user",
+      "content": "How do I plan my exam?",
+      "timestamp": "2024-10-19T10:00:00Z"
+    }
+  ]
+}

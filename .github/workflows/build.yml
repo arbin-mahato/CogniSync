@@ -1,0 +1,45 @@
+name: Build and Push Docker Image to GCP Artifact Registry
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+env:
+  REGION: asia-southeast1
+  REPO_NAME: cognisync-artifact-repo
+  IMAGE_NAME: cognisync-app
+
+jobs:
+  build:
+    name: Build and Push Docker Image
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout repository
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Step 2: Authenticate to Google Cloud
+      - name: Authenticate to GCP
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.SA_KEY }}
+
+      # Step 3: Configure Docker for Artifact Registry
+      - name: Configure Docker for Artifact Registry
+        run: |
+          gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+
+      # Step 4: Build Docker image
+      - name: Build Docker Image
+        run: |
+          IMAGE_TAG=${GITHUB_SHA::7}
+          docker build -t ${{ env.REGION }}-docker.pkg.dev/${{ secrets.PROJECT_ID }}/${{ env.REPO_NAME }}/${{ env.IMAGE_NAME }}:$IMAGE_TAG .
+
+      # Step 5: Push Docker image
+      - name: Push Docker Image
+        run: |
+          IMAGE_TAG=${GITHUB_SHA::7}
+          docker push ${{ env.REGION }}-docker.pkg.dev/${{ secrets.PROJECT_ID }}/${{ env.REPO_NAME }}/${{ env.IMAGE_NAME }}:$IMAGE_TAG
+

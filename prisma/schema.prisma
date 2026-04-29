@@ -1,0 +1,107 @@
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector]
+}
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+model Document {
+  id               Int               @id @default(autoincrement())
+  outlineDocId     String            @unique
+  docName          String            @default("")
+  collectionId     String?
+  parentDocumentId String?
+  content          String            @db.Text
+  tokenCount       Int?
+  active           Boolean           @default(true)
+  deleted          Boolean           @default(false)
+  needsChunking    Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  docCreatedAt     DateTime?
+  docUpdatedAt     DateTime?
+  chunks           DocumentChunk[]
+
+  @@index([active])
+  @@index([deleted])
+  @@index([updatedAt])
+  @@index([docUpdatedAt])
+  @@index([needsChunking])
+  @@index([parentDocumentId])
+  @@map("Document")
+}
+
+model DocumentChunk {
+  id                  Int       @id @default(autoincrement())
+  documentId          Int
+  chunkIndex          Int
+  content             String    @db.Text
+  embedding           Unsupported("vector(768)")?
+  embeddingSkipped    Boolean   @default(false)
+  tokenCount          Int?
+  charLength          Int?
+  embeddedAt          DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  document            Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, chunkIndex])
+  @@index([documentId])
+  @@index([embeddingSkipped])
+  @@index([embeddedAt])
+  @@map("DocumentChunk")
+}
+
+model SyncHistory {
+  id         Int      @id @default(autoincrement())
+  lastSyncAt DateTime
+  totalDocs  Int
+  created    Int
+  updated    Int
+  deleted    Int
+  errors     Int
+  skipped    Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([lastSyncAt])
+  @@map("SyncHistory")
+}
+
+model ChatSession {
+  id        Int           @id @default(autoincrement())
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  messages  ChatMessage[]
+
+  @@map("ChatSession")
+}
+
+model ChatMessage {
+  id            Int         @id @default(autoincrement())
+  role          String
+  content       String
+  createdAt     DateTime    @default(now())
+  chatSessionId Int
+  sourceDocId   String?
+  chatSession   ChatSession @relation(fields: [chatSessionId], references: [id], onDelete: Cascade)
+
+  @@index([chatSessionId])
+  @@map("ChatMessage")
+}
+
+model Eval {
+  id                   Int      @id @default(autoincrement())
+  inputQuery           String   @db.Text
+  expectedOutlineDocId String
+  evalMode             String   @default("vector-search") // "vector-search" or "chat"
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([expectedOutlineDocId])
+  @@index([evalMode])
+  @@map("Eval")
+}

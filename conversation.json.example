@@ -1,0 +1,46 @@
+{
+  "conversationId": "example-session-001",
+  "chatHistory": [
+    {
+      "id": "msg-001",
+      "type": "user",
+      "content": "How do I set up authentication in my application?",
+      "timestamp": "2024-10-19T10:00:00Z"
+    },
+    {
+      "id": "msg-002",
+      "type": "systemquery",
+      "content": "authentication setup implementation",
+      "timestamp": "2024-10-19T10:00:01Z"
+    },
+    {
+      "id": "msg-003",
+      "type": "systemresponse",
+      "content": [
+        {
+          "docId": "doc-auth-001",
+          "docName": "Authentication Guide",
+          "content": "Authentication is the process of verifying user identity. Common methods include..."
+        },
+        {
+          "docId": "doc-auth-002",
+          "docName": "OAuth Implementation",
+          "content": "OAuth 2.0 is an open standard for delegation. It allows users to grant access without sharing passwords..."
+        }
+      ],
+      "timestamp": "2024-10-19T10:00:02Z"
+    },
+    {
+      "id": "msg-004",
+      "type": "assistant",
+      "content": "To set up authentication in your application, you have several options:\n\n1. **Basic Authentication** - Simple username/password validation\n2. **JWT (JSON Web Tokens)** - Stateless token-based authentication\n3. **OAuth 2.0** - Delegated authentication using third-party providers\n4. **Session-based** - Traditional session cookies\n\nBased on the documentation, OAuth is recommended for most modern applications as it provides better security and user experience. You can find detailed implementation guides in the OAuth Implementation document.",
+      "timestamp": "2024-10-19T10:00:03Z"
+    },
+    {
+      "id": "msg-005",
+      "type": "user",
+      "content": "What are the security best practices I should follow?",
+      "timestamp": "2024-10-19T10:00:04Z"
+    }
+  ]
+}
